@@ -273,6 +273,10 @@ $$('nav.tabs button').forEach((b) =>
     { passive: true },
   );
   /* the highlight is measured in pixels, so measure again when the size of the screen changes */
+  const tabIn = $('nav.tabs .in');
+  if (tabIn && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => moveThumb(tabIn, 'tabs', true)).observe(tabIn);
+  }
   window.addEventListener('resize', () => {
     moveThumb($('nav.tabs .in'), 'tabs', true);
     moveThumb($('#subnav .seg'), 'subnav', true);
