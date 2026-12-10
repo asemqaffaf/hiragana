@@ -5,10 +5,12 @@ import { createLens } from './lens.js';
  * @typedef {{
  *   kind: 'tab' | 'seg',
  *   c: HTMLElement,
+ *   vert: boolean,
  *   id: number,
  *   x0: number,
  *   y0: number,
  *   x: number,
+ *   y: number,
  *   lens: import('./lens.js').Lens | null,
  *   timer?: ReturnType<typeof setTimeout>,
  * }} DragState
@@ -28,14 +30,12 @@ document.addEventListener(
     const b = /** @type {HTMLButtonElement | null} */ (t.closest('button'));
     if (!b || !c.contains(b) || b.disabled) return;
     const kind = c.matches('nav.tabs .in') ? 'tab' : 'seg';
-    /* On touch, preventDefault on nav.tabs .in keeps vertical scroll from hijacking the tab bar;
-       on .seg, vertical scrolling stays preserved until horizontal drag activates the lens. */
-    if (kind === 'tab' && e.pointerType === 'touch') e.preventDefault();
+    const vert = c.offsetHeight > c.offsetWidth;
     /** @type {DragState} */
-    const d = { kind, c, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, lens: null };
+    const d = { kind, c, vert, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, lens: null };
     if (kind === 'tab' && !reduceAnim()) {
       d.timer = setTimeout(() => {
-        if (drag === d && !d.lens) d.lens = createLens(c, d.x);
+        if (drag === d && !d.lens) d.lens = createLens(c, d.x, d.y);
       }, 110);
     }
     drag = d;
@@ -47,16 +47,19 @@ document.addEventListener('pointermove', (e) => {
   const d = drag;
   if (!d || e.pointerId !== d.id) return;
   d.x = e.clientX;
+  d.y = e.clientY;
   if (!d.lens) {
     const dx = Math.abs(e.clientX - d.x0);
     const dy = Math.abs(e.clientY - d.y0);
-    if (d.kind === 'seg' && dy > dx && dy >= 6) {
+    const primary = d.vert ? dy : dx;
+    const cross = d.vert ? dx : dy;
+    if (d.kind === 'seg' && cross > primary && cross >= 6) {
       drag = null;
       return;
     }
-    if (dx >= 6) d.lens = createLens(d.c, e.clientX);
+    if (primary >= 6) d.lens = createLens(d.c, e.clientX, e.clientY);
   }
-  if (d.lens) d.lens.move(e.clientX);
+  if (d.lens) d.lens.move(e.clientX, e.clientY);
 });
 
 /** @param {PointerEvent} e @param {boolean} cancel */
@@ -66,10 +69,10 @@ const end = (e, cancel) => {
   drag = null;
   clearTimeout(d.timer);
   if (!d.lens) return;
-  const chosen = d.lens.release(e.clientX, cancel);
+  const chosen = d.lens.release(e.clientX, e.clientY, cancel);
   if (
+    !cancel &&
     chosen &&
-    Math.abs(e.clientX - d.x0) >= 8 &&
     chosen.getAttribute('aria-selected') !== 'true' &&
     chosen.getAttribute('aria-pressed') !== 'true'
   ) {

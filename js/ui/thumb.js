@@ -3,10 +3,15 @@ import {$, $$} from '../util.js';
 
 /* The moving highlight behind the selected tab (tab bar) or segment (segmented control), as in iOS 26: one shape that glides, with a spring,
    from the old position to the new one. The control's own selected style is dropped while the thumb is there (.has-thumb). */
-/** @type {Map<string, {x: number, w: number}>} */
+/** @type {Map<string, {x: number, y: number, w: number, h: number}>} */
 const last = new Map();
-/** @param {HTMLElement} th @param {{x: number, w: number}} p */
-const place = (th, p) => { th.style.width = p.w + 'px'; th.style.transform = 'translateX(' + p.x + 'px)'; };
+/** @param {HTMLElement} th @param {{x: number, y: number, w: number, h: number}} p */
+const place = (th, p) => {
+  th.style.width = p.w + 'px';
+  th.style.height = p.h + 'px';
+  th.style.bottom = 'auto';
+  th.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,0)';
+};
 /**
  * @param {HTMLElement | null} c the tab bar or segmented control
  * @param {string} key which control, so each remembers its own last position
@@ -20,7 +25,7 @@ export function moveThumb(c, key, instant) {
   const sel = $('[aria-selected="true"], [aria-pressed="true"]', c);
   if (!sel || !sel.offsetWidth) { th.style.opacity = '0'; return; }   /* the bar is hidden (signed out) */
   th.style.opacity = '';
-  const to = {x: sel.offsetLeft, w: sel.offsetWidth}, from = last.get(key);
+  const to = {x: sel.offsetLeft, y: sel.offsetTop, w: sel.offsetWidth, h: sel.offsetHeight}, from = last.get(key);
   last.set(key, to);
   const jump = instant || reduceAnim() || !from;
   if (jump) th.style.transition = 'none';
