@@ -51,7 +51,7 @@
 html[dir="rtl"] .seg button + button::before{left:auto;right:0}
 
 /* tab bar: a floating glass capsule; the selected tab sits on a lighter pill */
-nav.tabs{--gap:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));left:max(21px,calc((100vw - 680px) / 2));right:max(21px,calc((100vw - 680px) / 2));bottom:var(--gap);padding:4px;border:0;border-radius:34px;background:var(--glass);box-shadow:var(--glass-shadow),inset 0 0 0 1px var(--glass-edge),inset 0 1px 0 var(--glass-hi)}
+nav.tabs{--gap:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));left:max(calc(21px + env(safe-area-inset-left,0px)),calc((100vw + env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 680px) / 2));right:max(calc(21px + env(safe-area-inset-right,0px)),calc((100vw + env(safe-area-inset-right,0px) - env(safe-area-inset-left,0px) - 680px) / 2));bottom:var(--gap);padding:4px;border:0;border-radius:34px;background:var(--glass);box-shadow:var(--glass-shadow),inset 0 0 0 1px var(--glass-edge),inset 0 1px 0 var(--glass-hi)}
 /* iOS 26 tab bar: 10 to 11pt medium labels under 25pt symbols, the selected tab tinted inside a grey glass pill */
 nav.tabs button{min-height:54px;border-radius:30px;font-size:11px;font-weight:500;letter-spacing:.01em}
 nav.tabs button svg{width:25px;height:25px}
@@ -59,7 +59,7 @@ nav.tabs button svg,nav.tabs button .g{color:var(--pencil)}
 nav.tabs button[aria-selected="true"]{background:var(--gray-fill);color:var(--jade);font-weight:600}
 nav.tabs button[aria-selected="true"] svg{color:var(--jade)}
 nav.tabs button[aria-selected="true"]::before{display:none}
-.wrap{padding-bottom:calc(var(--gap0) + 62px + 64px)}
+.wrap{padding-bottom:calc(var(--dock) + 72px)}
 html{scroll-padding-bottom:calc(var(--dock) + 24px)}
 
 /* the action bar: Back and Next stay on screen, above the tab bar, instead of ending up behind it */
@@ -84,7 +84,7 @@ html{scroll-padding-bottom:calc(var(--dock) + 24px)}
 .dcard,.mx,.word,.phfilter{border-radius:18px}
 
 /* Header: a compact iOS 26 navigation bar once signed in (small title, no subtitle, glass profile button) */
-body:not(.signed-out) header.top{padding:10px 16px 0;align-items:center}
+body:not(.signed-out) header.top{padding:10px calc(16px + env(safe-area-inset-right,0px)) 0 calc(16px + env(safe-area-inset-left,0px));align-items:center}
 body:not(.signed-out) header.top .ttl{flex-wrap:nowrap;align-items:center}
 body:not(.signed-out) header.top h1{font-size:22px;font-weight:700;line-height:1.2;letter-spacing:0}
 body:not(.signed-out) header.top p{display:none}
@@ -212,7 +212,8 @@ nav.tabs{transition:transform .38s cubic-bezier(.22,.9,.3,1)}
 nav.tabs:has(.in.swell){transform:scale(1.03)}
 html.navmin nav.tabs button .tl{opacity:0}
 html.navmin nav.tabs button svg,html.navmin nav.tabs button .g{translate:0 9px}
-@media (max-height:700px){:root{--tabh:56px} nav.tabs button{min-height:48px} .actionbar .btn{min-height:46px}}
+@media (max-height:700px){:root{--tabh:56px} nav.tabs button{min-height:48px} .actionbar .btn{min-height:46px} .wrap{padding-top:12px} .ilist{margin-top:16px} footer.credit{margin-top:48px}}
+@media (max-height:640px){body:not(.signed-out) header.top{padding-top:6px} .wrap{padding-top:8px} .actionbar{margin-top:10px;padding:6px;bottom:calc(var(--dock) + 6px)}}
 
 /* arriving things: sheets and the toast spring up, pages slide in with iOS's curve */
 .sheet{animation-duration:.5s;animation-timing-function:var(--slide)} /* iOS's own curve: no overshoot, so no gap opens under the sheet */
