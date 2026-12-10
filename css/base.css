@@ -78,8 +78,8 @@ select,input:not([type]),input[type=text]{-webkit-appearance:none;appearance:non
 .sheet{overscroll-behavior:contain}
 :focus-visible{outline:3px solid var(--jade);outline-offset:2px}
 img,svg{max-width:100%}
-.wrap{max-width:720px;margin:0 auto;padding:18px 16px 110px}
-header.top{max-width:720px;margin:0 auto;padding:18px 16px 0;display:flex;align-items:flex-start;gap:12px}
+.wrap{max-width:720px;margin:0 auto;padding:18px calc(16px + env(safe-area-inset-right,0px)) 110px calc(16px + env(safe-area-inset-left,0px))}
+header.top{max-width:720px;margin:0 auto;padding:18px calc(16px + env(safe-area-inset-right,0px)) 0 calc(16px + env(safe-area-inset-left,0px));display:flex;align-items:flex-start;gap:12px}
 body:not(.signed-out):has(#tab-profile:not([hidden])) header.top{display:none}
 header.top .ttl{flex:1;min-width:0;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 header.top .ttl:has(.backbar:not([hidden])) #homeBtn{display:none}
