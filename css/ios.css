@@ -214,22 +214,6 @@ html.navmin nav.tabs button .tl{opacity:0}
 html.navmin nav.tabs button svg,html.navmin nav.tabs button .g{translate:0 9px}
 @media (max-height:700px){:root{--tabh:56px} nav.tabs button{min-height:48px} .actionbar .btn{min-height:46px} .wrap{padding-top:12px} .ilist{margin-top:16px} footer.credit{margin-top:calc(var(--dock) + 32px)}}
 @media (max-height:640px){body:not(.signed-out) header.top{padding-top:6px} .wrap{padding-top:8px} .actionbar{margin-top:10px;padding:6px;bottom:calc(var(--dock) + 6px)}}
-/* iPhone Duo (folded outer 466x678 and unfolded landscape 890x626 / 951x585): move the bottom tab bar to a vertical right-side rail */
-@media (max-height:700px) and (pointer:coarse){
-  :root{--dock:max(10px,env(safe-area-inset-bottom,0px));--rail:76px}
-  nav.tabs{left:auto;right:max(8px,calc((env(safe-area-inset-right,0px) - 56px) / 2));top:50%;bottom:auto;width:56px;padding:4px;border-radius:28px;transform-origin:100% 50%;transform:translateY(-50%)}
-  nav.tabs:has(.in.swell){transform:translateY(-50%) scale(1.03)}
-  html.navmin nav.tabs{transform:translateY(-50%)}
-  nav.tabs .in{grid-template-columns:1fr;grid-auto-rows:1fr;gap:4px}
-  nav.tabs button{width:48px;min-height:52px;padding:0;border-radius:24px;gap:0}
-  nav.tabs button .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  html.navmin nav.tabs button svg,html.navmin nav.tabs button .g{translate:none}
-  nav.tabs .has-thumb > .thumb,nav.tabs .in > .thumb{border-radius:24px}
-  body:not(.signed-out) .wrap{padding-right:max(calc(16px + env(safe-area-inset-right,0px)),calc(var(--rail) - max(0px,(100vw - 720px) / 2)));padding-bottom:calc(var(--dock) + 28px)}
-  body:not(.signed-out) header.top{padding-right:max(calc(16px + env(safe-area-inset-right,0px)),calc(var(--rail) - max(0px,(100vw - 720px) / 2)))}
-  footer.credit{margin-top:24px}
-  .actionbar{bottom:calc(var(--dock) + 8px)}
-}
 
 /* arriving things: sheets and the toast spring up, pages slide in with iOS's curve */
 .sheet{animation-duration:.5s;animation-timing-function:var(--slide)} /* iOS's own curve: no overshoot, so no gap opens under the sheet */
