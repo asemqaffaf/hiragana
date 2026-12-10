@@ -212,7 +212,7 @@ nav.tabs{transition:transform .38s cubic-bezier(.22,.9,.3,1)}
 nav.tabs:has(.in.swell){transform:scale(1.03)}
 html.navmin nav.tabs button .tl{opacity:0}
 html.navmin nav.tabs button svg,html.navmin nav.tabs button .g{translate:0 9px}
-@media (max-height:700px){:root{--tabh:56px} nav.tabs button{min-height:48px} .actionbar .btn{min-height:46px} .wrap{padding-top:12px} .ilist{margin-top:16px} footer.credit{margin-top:48px}}
+@media (max-height:700px){:root{--tabh:56px} nav.tabs button{min-height:48px} .actionbar .btn{min-height:46px} .wrap{padding-top:12px} .ilist{margin-top:16px} footer.credit{margin-top:calc(var(--dock) + 32px)}}
 @media (max-height:640px){body:not(.signed-out) header.top{padding-top:6px} .wrap{padding-top:8px} .actionbar{margin-top:10px;padding:6px;bottom:calc(var(--dock) + 6px)}}
 
 /* arriving things: sheets and the toast spring up, pages slide in with iOS's curve */
