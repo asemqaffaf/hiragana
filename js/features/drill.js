@@ -126,7 +126,7 @@ function renderSetup(root, focus) {
     '</button>';
   let h = '<h2>' + t('tab.drill') + '</h2><p class="muted">' + t('drill.intro') + '</p>';
   h +=
-    '<div class="chips">' +
+    '<div class="cols"><div class="col"><div class="chips">' +
     PRESETS.slice(0, 3).map(presetButton).join('') +
     '</div>';
   h +=
@@ -144,7 +144,7 @@ function renderSetup(root, focus) {
     t('drill.rows') +
     '</h3><div class="chips">' +
     ROWPRESETS.map(presetButton).join('') +
-    '</div></details>';
+    '</div></details></div><div class="col">';
   h +=
     '<h3>' + t('drill.how') + '</h3><div class="seg quiz-modes" role="group" aria-label="' +
     t('drill.how') + '">';
@@ -193,7 +193,7 @@ function renderSetup(root, focus) {
     (pool.length ? '' : ' disabled') +
     '>' +
     (pool.length ? t('drill.start', { n, p: pool.length }) : t('drill.pick')) +
-    '</button></div>';
+    '</button></div></div></div>';
   root.innerHTML = h;
   const lenSeg = $('.drillseg', root);
   moveThumb(lenSeg, 'drill');

@@ -160,7 +160,7 @@ export function renderPlan() {
       d.t +
       '</p>';
     h +=
-      '<div class="lesson"><ol class="steps">' +
+      '<div class="cols"><div class="lesson"><ol class="steps">' +
       steps
         .map((x, i) => {
           const st = x.done ? 'done' : x === next ? 'now' : 'next';
@@ -197,7 +197,7 @@ export function renderPlan() {
           ? t('lesson.start')
           : t('lesson.continue', { step: t(`step.${next.id}`) })) +
         '</button></div>';
-    h += '</div>';
+    h += '</div><div class="col">';
     if (focus.length)
       h += '<h3>' + t('plan.letters') + '</h3>' + kanaSquares(focus, focus.length > 12);
   }
@@ -207,7 +207,8 @@ export function renderPlan() {
     listRow('openDay', t('plan.tasksT')) +
     listRow('openDays', t('plan.allDays', { total: L }), '<bdi>' + doneCount() + ' / ' + L + '</bdi>') +
     listRow('openSettings', t('plan.settingsT')) +
-    '</ul>';
+    '</ul>' +
+    (n >= 1 && n <= L ? '</div></div>' : '');
   h += '<footer class="credit"><p>' + t('credits') + '</p>' + byline() + '</footer>';
   const root = must('#tab-plan');
   root.innerHTML = h;

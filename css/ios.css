@@ -114,8 +114,7 @@ html{--pd:1}
 html[dir="rtl"]{--pd:-1}
 .tab.enter.slide{position:relative;background:var(--paper)}
 .tab.enter.slide > *{animation:none}
-.tab.slide::before,.pagesnap::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:20px;z-index:2;pointer-events:none;background:linear-gradient(calc(90deg * var(--pd)),rgba(0,0,0,.16),transparent);animation:edgeFade .52s var(--slide) both}
-.tab.slide.pop::before,.pagesnap.push::before{display:none}
+.tab.slide.push::after,.pagesnap.pop::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:20px;z-index:2;pointer-events:none;background:linear-gradient(calc(90deg * var(--pd)),rgba(0,0,0,.16),transparent);animation:edgeFade .52s var(--slide) both}
 .tab.slide.push{z-index:6;animation:pageIn .52s var(--slide) both}
 .tab.slide.pop{z-index:4;animation:pageUnder .52s var(--slide) both}
 .tab.slide.pop::after,.pagesnap.push::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:#000}

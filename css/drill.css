@@ -24,7 +24,7 @@
 .result{font-family:var(--kana);font-size:64px;font-weight:600;line-height:1;margin:10px 0 6px}
 .missed{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .drillseg{max-width:320px;margin:8px 0 16px}
-.quiz-setup > h3,.quiz-more h3{margin:16px 0 8px}
+.quiz-setup h3{margin:16px 0 8px}
 .quiz-mode-help{margin:8px 0 0;line-height:1.5}
 .quiz-modes{max-width:460px}
 .quiz-setup .drillseg{margin:0}

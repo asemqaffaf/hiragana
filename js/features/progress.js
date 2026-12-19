@@ -44,7 +44,7 @@ export function renderProgress() {
   let h = '<h2>' + t('tab.progress') + '</h2>';
   /* where you are: one card with the day, the lessons finished, and the way to the next step */
   h +=
-    '<section class="pghero"><p class="pbig">' +
+    '<div class="cols"><div class="col"><section class="pghero"><p class="pbig">' +
     t('pg.lessonsBig', { v: doneDays, m: total }) +
     '</p><div class="rbar" role="img" aria-label="' +
     t('pg.lessonsBig', { v: doneDays, m: total }) +
@@ -104,7 +104,7 @@ export function renderProgress() {
     t('pg.lessonsIntro') +
     '</p><ol class="lessons">' +
     near.map(lessonRow).join('') +
-    '</ol>';
+    '</ol></div><div class="col">';
   let hAll = '', hL = '', hA = '', hMap = '';
   if (rest.length)
     hAll +=
@@ -486,7 +486,7 @@ export function renderProgress() {
     t('pg.lessonAll', { total }) +
     '</summary>' +
     hAll +
-    '</details>';
+    '</details></div></div>';
   const root = must('#tab-progress');
   const wasOpen = $$('details', root, HTMLDetailsElement).map((d) => d.open),
     same = root.dataset.rendered === '1';

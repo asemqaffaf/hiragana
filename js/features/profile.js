@@ -122,7 +122,7 @@ export function renderProfile() {
     white: ['#FFFFFF', '#F6F7F5', '#C3D3CC', '#000000', '#111513', '#3A4A43'],
   };
   h +=
-    '<h3>' +
+    '<div class="cols"><div class="col"><h3>' +
     t('pf.look') +
     '</h3><div class="themebox"><span class="small muted">' +
     t('th.mode') +
@@ -172,10 +172,10 @@ export function renderProfile() {
     ).join('') +
     '</div></fieldset><p class="small muted">' +
     t('th.note') +
-    '</p></div>';
+    '</p></div></div>';
   /* details and goals */
   h +=
-    '<h3>' +
+    '<div class="col"><h3>' +
     t('pf.details') +
     '</h3><form id="pfForm" class="sform pform" novalidate autocomplete="off">';
   h +=
@@ -227,7 +227,7 @@ export function renderProfile() {
     sel('pfMin', minOpts(), g.min, t('f.min')) +
     '</div>';
   /* no Save button: every change is saved as it is made (a hidden submit keeps Enter in the name field working) */
-  h += '<p class="small muted">' + t('pace.change') + '</p><button type="submit" hidden></button></form>';
+  h += '<p class="small muted">' + t('pace.change') + '</p><button type="submit" hidden></button></form></div></div>';
   /* data */
   h += '<h3>' + t('pf.data') + '</h3><p class="small muted">' + syncText() + '</p>';
   if (syncOn && !isGuest(p.id)) {

@@ -1,0 +1,81 @@
+/* Full width on iPhone Duo, folded and unfolded. Loaded last.
+
+   1. The side column. iOS keeps an 84px column on the right edge for the clock and camera (folded, and unfolded on its
+      side) and reports all of it as safe-area-inset-right, but draws only in its top 174px. The page takes the column
+      back and flows around that corner. Where no column is reported --col is 0 and nothing here changes anything.
+   2. Wide screens (Duo unfolded, small tablets): pages fill the width and use two columns. */
+:root{--col:0px; --corner:174px}
+.col,.cols{min-width:0}
+
+/* ---------- 1. the side column ---------- */
+@media (max-width:600px) and (orientation:portrait),(min-width:760px) and (max-width:1100px) and (min-height:500px){
+  body{--col:env(safe-area-inset-right,0px)}
+  .wrap{padding-right:16px}
+  .signed-out .wrap{padding-top:max(18px,min(92px,var(--col) * 2))}
+  /* a corner the size of the clock and camera: headings wrap beside it, cards start under it (--tab-top: where the page starts) */
+  body{--tab-top:66px}
+  body:has(#subnav:not([hidden])){--tab-top:124px}
+  body:has(#tab-profile:not([hidden])){--tab-top:16px}
+  .tab::before,.pagesnap::before{content:"";float:right;width:max(0px,var(--col) - 8px);height:max(0px,min(var(--corner) + 8px - var(--tab-top),var(--col) * 3))}
+  .subnav{margin-right:max(0px,var(--col) - 8px)}
+  :is(.tab,.pagesnap) > :is(.cols,.lesson,.ilist,.btnrow,h3,#chartBody,.toggles,.rules,.phfilter,.words,.dlist,.sentences,.meetcard,.qsq,.prompt,.bigsay,.choices,.wgrid){clear:right}
+  /* while the page scrolls, nothing shows behind the clock */
+  body::after{content:"";position:fixed;top:0;right:0;z-index:12;width:var(--col);height:var(--corner);border-bottom-left-radius:26px;background:var(--paper);pointer-events:none}
+  nav.tabs{right:max(21px,calc((100vw - 680px) / 2));left:max(21px,calc((100vw - 680px) / 2))}
+  .sheet{max-height:min(90%,calc(100% - min(var(--corner) + 8px,var(--col) * 3)))}
+}
+
+/* ---------- 2. wide screens ---------- */
+@media (min-width:760px) and (max-width:1100px){
+  .wrap,header.top{max-width:none}
+  .signed-out .wrap{max-width:452px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start;margin-top:14px}
+  .cols > .lesson{margin:0}
+  .col > :first-child{margin-top:0}
+
+  /* Letters: two rows of kana side by side (each letter already carries its sound, so the a i u e o line goes) */
+  .chart:not(.y3){grid-template-columns:repeat(5,minmax(0,1fr)) 10px repeat(5,minmax(0,1fr))}
+  .chart:not(.y3) > .hd{display:none}
+  .chart:not(.y3) > :nth-child(10n + 1){grid-column:7}
+  .chart.y3{max-width:none;grid-template-columns:repeat(3,minmax(0,1fr)) 10px repeat(3,minmax(0,1fr)) 10px repeat(3,minmax(0,1fr))}
+  .chart.y3 > .hd{display:none}
+  .chart.y3 > :nth-child(9n + 7){grid-column:5}
+  .chart.y3 > :nth-child(9n + 1){grid-column:9}
+
+  /* All days and Phrases: two columns */
+  .ilist.days{columns:2;column-gap:0;column-rule:.5px solid var(--grid)}
+  .ilist.days li{break-inside:avoid}
+  .sentences{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  /* Write: the square takes one half at full height, everything else sits beside it */
+  :is(.tab,.pagesnap):has(> .wgrid):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start}
+  :is(.tab,.pagesnap):has(> .wgrid):not([hidden])::before{display:none}
+  :is(.tab,.pagesnap):has(> .wgrid):not([hidden]) > *{grid-column:2}
+  :is(.tab,.pagesnap):has(> .wgrid):not([hidden]) > h2{min-height:max(0px,min(var(--corner) + 8px - var(--tab-top),var(--col) * 3))}
+  /* Arabic: the square stays on the left, so it never reaches the clock on the right */
+  html[dir="rtl"] :is(.tab,.pagesnap):has(> .wgrid):not([hidden]) > *,html[dir="rtl"] .wright{grid-column:1}
+  html[dir="rtl"] .wgrid .wleft{grid-column:2}
+  html[dir="rtl"] :is(.tab,.pagesnap):has(> .wgrid):not([hidden]) > h2{padding-right:var(--col)}
+  .wgrid{display:contents}
+  .wleft{grid-column:1;grid-row:1 / -1}
+  .wright{grid-column:2;padding-top:0}
+  .wsq{width:min(100%,max(240px,calc(100svh - 172px - var(--dock) - env(safe-area-inset-top,0px))))}
+  .pform,.tintgrid{max-width:none}
+}
+/* Duo unfolded on its side: short, so today's lesson tightens to keep its button above the tab bar */
+@media (min-width:760px) and (max-width:1100px) and (max-height:700px){
+  .steps li{padding:0}
+  .sbody{padding-block:4px}
+  .lesson{padding:10px 14px 2px}
+  .lesson .btnrow{margin-top:8px}
+}
+
+/* ---------- 3. the top bar on a phone ----------
+   The title stays on one line, so a long student name cannot push the Back button down. The name shortens instead,
+   and on a page with a Back button only the picture is left. */
+@media (max-width:600px){
+  body:not(.signed-out) header.top .ttl{flex:1 0 auto}
+  body:not(.signed-out) #appBrand{white-space:nowrap}
+  body:not(.signed-out):has(#backBar:not([hidden])) .who{padding-inline:4px;min-width:0}
+  body:not(.signed-out):has(#backBar:not([hidden])) .who .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
