@@ -82,12 +82,13 @@
 }
 
 /* ---------- 4. Back, folded ----------
-   Under the clock in the side column, where iOS puts it on the folded screen, and on the same side in Arabic. It stays there
+   In the side column, as on the folded screen in iOS, and on the same side in Arabic. It stays there
    while the page scrolls. The page's corner grows to include it. side-col is set by js/ui/side-column.js. */
-html.side-col .backbar{position:fixed;z-index:13;top:170px;right:calc(env(safe-area-inset-right,0px) - 60px)}
+/* 296px, not the system's 170px: a Live Activity (a train, a timer) pushes the clock down to 240px and it would cover Back. A web page
+   is not told when that happens, so Back always sits lower, with room for a second Live Activity, above where the tab bar opens. */
+html.side-col .backbar{position:fixed;z-index:13;top:296px;right:calc(env(safe-area-inset-right,0px) - 60px)}
 html.side-col .back{width:48px;min-height:48px} /* the system's own buttons there: 48pt circles, 12pt from the column's inner edge */
 html.side-col .back svg{width:25px;height:25px}
-html.side-col body:has(#backBar:not([hidden])){--flow:222px}
 html.side-col body:has(.pagesnap) header.top{z-index:13} /* while pages slide, Back stays above the clock's corner */
 
 /* ---------- 5. Back moves like iOS 26 glass ----------
@@ -120,18 +121,20 @@ html.side-col .backbar:not([hidden]) .back svg{animation:glyphIn .4s ease-out .0
    As iOS does on the folded screen: an upright, icon-only glass capsule at the bottom of the column, under Back. The names stay
    for VoiceOver. The page keeps clear of the column, so nothing to tap ends up under the controls. Unfolded is not touched. */
 html.side-col{--dock:24px}
-html.side-col nav.tabs{top:auto;left:auto;bottom:24px;right:calc(env(safe-area-inset-right,0px) - 60px);width:48px;padding:6px 0;border-radius:24px;transform:none;transform-origin:50% 100%}
+html.side-col nav.tabs{top:auto;left:auto;bottom:24px;right:calc(env(safe-area-inset-right,0px) - 60px - 15px * var(--e,0));width:calc(48px + 30px * var(--e,0));padding:6px 0;border-radius:calc(24px + 8px * var(--e,0));transform:none;transform-origin:50% 100%}
 html.side-col nav.tabs:has(.in.swell){transform:scale(1.04)}
-html.side-col nav.tabs .in{grid-template-columns:1fr;grid-auto-rows:50px}
-html.side-col nav.tabs button{width:48px;min-height:50px;padding:0;gap:0;border-radius:24px}
-html.side-col nav.tabs button .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.side-col nav.tabs .in{grid-template-columns:100%;grid-auto-rows:auto}
+html.side-col nav.tabs button{width:100%;min-height:0;height:calc(50px + 12px * var(--e,0));padding:0;gap:0;border-radius:24px}
+/* held or dragged (--e from js/ui/lens.js): the bar widens, grows upward and shows each name under its icon */
+html.side-col nav.tabs button .tl{flex:none;height:calc(15px * var(--e,0));overflow:hidden;font-size:11px;line-height:15px;white-space:nowrap;opacity:clamp(0,var(--e,0) * 1.6 - .6,1);transition:none}
 html.side-col.navmin nav.tabs button svg,html.side-col.navmin nav.tabs button .g{translate:none}
-html.side-col nav.tabs .in > .thumb{border-radius:20px;margin:3px 4px;max-width:40px;max-height:44px}
+html.side-col nav.tabs .in > .thumb{border-radius:20px;margin:3px 4px;max-width:calc(40px + 30px * var(--e,0));max-height:calc(44px + 12px * var(--e,0))}
 html.side-col body:not(.signed-out){--col:0px}
 html.side-col body:not(.signed-out) .wrap,html.side-col body:not(.signed-out) header.top{padding-right:calc(env(safe-area-inset-right,0px) + 4px)}
 html.side-col body:not(.signed-out) .wrap{padding-bottom:52px}
 html.side-col body:not(.signed-out)::after{width:env(safe-area-inset-right,0px);height:100%;border-radius:0}
 html.side-col .sheet{max-height:min(90%,calc(100% - 182px))}
+html.side-col[dir="rtl"] .sheet{max-height:calc(100% - 246px)} /* Arabic titles start on the clock's side */
 html.side-col :is(.rep-now,.rep-hint){left:calc((100vw - env(safe-area-inset-right,0px)) / 2)}
 html.side-col #toast{right:env(safe-area-inset-right,0px);left:12px}
 html.side-col .wstat{min-height:26px;margin-top:6px}

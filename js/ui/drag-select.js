@@ -18,11 +18,13 @@ import { createLens } from './lens.js';
 
 /** @type {DragState | null} */
 let drag = null;
+let dropClickUntil = 0;
 
 document.addEventListener(
   'pointerdown',
   (e) => {
     if (e.button > 0) return;
+    dropClickUntil = 0; /* a new press: its click counts */
     const t = /** @type {Element | null} */ (e.target);
     if (!t) return;
     const c = /** @type {HTMLElement | null} */ (t.closest('.seg, nav.tabs .in'));
@@ -36,7 +38,7 @@ document.addEventListener(
     if (kind === 'tab' && !reduceAnim()) {
       d.timer = setTimeout(() => {
         if (drag === d && !d.lens) d.lens = createLens(c, d.x, d.y);
-      }, 110);
+      }, vert ? 200 : 110); /* the upright bar opens to show its names, so a quick tap must not start it */
     }
     drag = d;
   },
@@ -62,6 +64,18 @@ document.addEventListener('pointermove', (e) => {
   if (d.lens) d.lens.move(e.clientX, e.clientY);
 });
 
+document.addEventListener(
+  'click',
+  (e) => {
+    if (!e.isTrusted || performance.now() > dropClickUntil) return;
+    if (e.target instanceof Element && e.target.closest('nav.tabs')) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  },
+  true,
+);
+
 /** @param {PointerEvent} e @param {boolean} cancel */
 const end = (e, cancel) => {
   const d = drag;
@@ -70,6 +84,13 @@ const end = (e, cancel) => {
   clearTimeout(d.timer);
   if (!d.lens) return;
   const chosen = d.lens.release(e.clientX, e.clientY, cancel);
+  if (d.kind === 'tab' && d.vert) {
+    /* the upright bar grew while it was held, so another tab may now be under the finger: the browser's own click is dropped and
+       the tab the lens showed is opened */
+    dropClickUntil = performance.now() + 400;
+    if (!cancel && chosen) chosen.click();
+    return;
+  }
   if (
     !cancel &&
     chosen &&
