@@ -16,9 +16,10 @@ function follow(e) {
     dy = e.clientY - cy,
     d = Math.hypot(dx, dy),
     lean = MAX * (1 - Math.exp(-d / 60)), /* gives less the further it is pulled */
+    half = btn.offsetWidth / 2,
     s = btn.style;
-  s.setProperty('--gx', 22 + dx + 'px');
-  s.setProperty('--gy', 22 + dy + 'px');
+  s.setProperty('--gx', half + dx + 'px');
+  s.setProperty('--gy', half + dy + 'px');
   s.setProperty('--lx', (d ? (dx / d) * lean : 0).toFixed(2) + 'px');
   s.setProperty('--ly', (d ? (dy / d) * lean : 0).toFixed(2) + 'px');
   s.setProperty('--la', d ? Math.atan2(dy, dx).toFixed(3) + 'rad' : '0rad');

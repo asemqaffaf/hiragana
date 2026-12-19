@@ -84,8 +84,10 @@
 /* ---------- 4. Back, folded ----------
    Under the clock in the side column, where iOS puts it on the folded screen, and on the same side in Arabic. It stays there
    while the page scrolls. The page's corner grows to include it. side-col is set by js/ui/side-column.js. */
-html.side-col .backbar{position:fixed;z-index:13;top:166px;right:calc(env(safe-area-inset-right,0px) / 2 - 16px)}
-html.side-col body:has(#backBar:not([hidden])){--flow:212px}
+html.side-col .backbar{position:fixed;z-index:13;top:170px;right:calc(env(safe-area-inset-right,0px) - 60px)}
+html.side-col .back{width:48px;min-height:48px} /* the system's own buttons there: 48pt circles, 12pt from the column's inner edge */
+html.side-col .back svg{width:25px;height:25px}
+html.side-col body:has(#backBar:not([hidden])){--flow:222px}
 html.side-col body:has(.pagesnap) header.top{z-index:13} /* while pages slide, Back stays above the clock's corner */
 
 /* ---------- 5. Back moves like iOS 26 glass ----------
@@ -94,9 +96,9 @@ html.side-col body:has(.pagesnap) header.top{z-index:13} /* while pages slide, B
 .back{touch-action:none;transform:translate(var(--lx,0px),var(--ly,0px)) rotate(var(--la,0rad)) scale(calc(1 + var(--ls,0)),calc(1 - var(--ls,0) * .6)) rotate(calc(var(--la,0rad) * -1));
   transition:scale .6s var(--spring),transform .6s var(--spring),opacity .22s ease-out,box-shadow .3s}
 .back::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s ease-out;
-  background:radial-gradient(circle at var(--gx,22px) var(--gy,22px),rgba(255,255,255,.75),rgba(255,255,255,.18) 45%,transparent 75%)}
-:root[data-theme="dark"] .back::before{background:radial-gradient(circle at var(--gx,22px) var(--gy,22px),rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,transparent 75%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .back::before{background:radial-gradient(circle at var(--gx,22px) var(--gy,22px),rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,transparent 75%)}}
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.75),rgba(255,255,255,.18) 45%,transparent 75%)}
+:root[data-theme="dark"] .back::before{background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,transparent 75%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .back::before{background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,transparent 75%)}}
 .back svg{position:relative}
 .back.held,.back:active{scale:1.16;filter:none;transition:scale .28s var(--spring),transform .08s linear}
 .back.held::before,.back:active::before{opacity:1;transition-duration:.12s}
