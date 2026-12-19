@@ -1,3 +1,4 @@
+import { sideColumn } from './side-column.js';
 import { isRepeating, repeatSpeak, stopRepeat } from '../core/audio.js';
 import { t } from '../i18n/core.js';
 
@@ -256,7 +257,7 @@ function openPicker(el) {
 /** Put the menu above the pressed item (below it when there is no room), kept inside the screen. @param {HTMLElement} pop @param {HTMLElement} el */
 function place(pop, el) {
   const r = el.getBoundingClientRect();
-  const vw = document.documentElement.clientWidth,
+  const vw = document.documentElement.clientWidth - sideColumn(),
     vh = innerHeight;
   const w = pop.offsetWidth,
     h = pop.offsetHeight,

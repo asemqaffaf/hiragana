@@ -8,6 +8,8 @@ probe.setAttribute('aria-hidden', 'true');
 probe.style.cssText =
   'position:fixed;top:0;left:0;height:1px;width:env(safe-area-inset-right,0px);visibility:hidden;pointer-events:none';
 document.body.appendChild(probe);
+/** How wide the column is right now; 0 when there is none. */
+export const sideColumn = () => (root.classList.contains('side-col') ? probe.offsetWidth : 0);
 const update = () => root.classList.toggle('side-col', upright.matches && probe.offsetWidth >= 60);
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(update).observe(probe);
 upright.addEventListener('change', update);
