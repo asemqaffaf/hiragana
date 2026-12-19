@@ -38,6 +38,7 @@ export function createLens(c, clientX, clientY = 0) {
   const vert = c.offsetHeight > c.offsetWidth;
   /* folded iPhone Duo: the upright, icon-only bar opens while it is held. --e goes from 0 (icons) to 1 (names, wider); wide.css does the rest */
   const bar = vert && document.documentElement.classList.contains('side-col') ? /** @type {HTMLElement | null} */ (c.closest('nav.tabs')) : null;
+  const back = bar && document.getElementById('backBar'); /* it stands on top of the bar, so it moves with it */
   const sel = items.find(b => b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-pressed') === 'true') || items[0];
   /** @param {HTMLElement} b */
   const centre = b => vert ? b.offsetTop + b.offsetHeight / 2 : b.offsetLeft + b.offsetWidth / 2;
@@ -85,7 +86,8 @@ export function createLens(c, clientX, clientY = 0) {
     if (bar) {
       S.ve += (-KE * (S.e - S.et) - CE * S.ve) * dt; S.e += S.ve * dt;
       if (reduceAnim()) { S.e = S.et; S.ve = 0; }
-      bar.style.setProperty('--e', Math.max(0, S.e).toFixed(4));
+      const e = Math.max(0, S.e).toFixed(4);
+      bar.style.setProperty('--e', e); back?.style.setProperty('--e', e);
       const was = g; g = measure();
       S.x = g.first + (S.x - was.first) / was.step * g.step; /* the same place on the bar at its new size */
       inner.style.width = g.cw + 'px'; inner.style.height = g.ch + 'px';
@@ -112,7 +114,7 @@ export function createLens(c, clientX, clientY = 0) {
     if (S.released && S.L < 0.015 && Math.abs(S.x - S.tx) < 0.35 && Math.abs(S.v) < 8 && Math.abs(S.vL) < 0.05 && S.e < 0.004) return end();
     S.raf = requestAnimationFrame(frame);
   };
-  const end = () => { if (S.done) return; S.done = true; working.delete(c); if (bar && S.e < 0.004) bar.style.removeProperty('--e'); items.forEach(b => b.classList.remove('lensunder')); cancelAnimationFrame(S.raf); lens.remove(); c.classList.remove('lensing', 'swell'); c.style.removeProperty('--thumb-o'); c.style.removeProperty('--lens-a'); };
+  const end = () => { if (S.done) return; S.done = true; working.delete(c); if (bar && S.e < 0.004) { bar.style.removeProperty('--e'); back?.style.removeProperty('--e'); } items.forEach(b => b.classList.remove('lensunder')); cancelAnimationFrame(S.raf); lens.remove(); c.classList.remove('lensing', 'swell'); c.style.removeProperty('--thumb-o'); c.style.removeProperty('--lens-a'); };
   S.raf = requestAnimationFrame(frame);
   S.tx = aim();
   working.set(c, end);

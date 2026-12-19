@@ -84,9 +84,9 @@
 /* ---------- 4. Back, folded ----------
    In the side column, as on the folded screen in iOS, and on the same side in Arabic. It stays there
    while the page scrolls. The page's corner grows to include it. side-col is set by js/ui/side-column.js. */
-/* 284px: iOS starts its own buttons at 264px while a Live Activity (a train, a timer) is showing, because the clock moves down to make room
-   for it; 20px more keeps Back from crowding the clock. Without one they start at 174px, but a web page is told nothing when that changes, so Back keeps the place that is never covered. */
-html.side-col .backbar{position:fixed;z-index:13;top:284px;right:calc(env(safe-area-inset-right,0px) - 60px)}
+/* Right above the tab bar, 12px apart like the system's own groups. The clock moves down for a Live Activity (a train, a timer) and a web
+   page is not told, but it never comes this far. When the bar opens to show its names (--e, js/ui/lens.js) Back rises with it. */
+html.side-col .backbar{position:fixed;z-index:13;top:auto;bottom:248px;right:calc(env(safe-area-inset-right,0px) - 60px);translate:0 calc(-58px * var(--e,0))}
 html.side-col .back{width:48px;min-height:48px} /* the system's own buttons there: 48pt circles, 12pt from the column's inner edge */
 html.side-col .back svg{width:25px;height:25px}
 html.side-col body:has(.pagesnap) header.top{z-index:13} /* while pages slide, Back stays above the clock's corner */
