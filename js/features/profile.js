@@ -1,4 +1,4 @@
-import { cloudStatus, saveCloudNow, syncOn } from '../core/cloud.js';
+import { cloudStatus, saveCloudNow, syncBeforeSharing, syncOn } from '../core/cloud.js';
 import { goalOf } from '../core/plan.js';
 import { renderAll } from '../core/render-all.js';
 import {
@@ -274,7 +274,10 @@ export function renderProfile() {
     button.textContent = ok ? done : t('code.copyFail');
     setTimeout(() => { button.textContent = label; }, 2000);
   };
-  if (copyButton) copyButton.onclick = () => copyText(copyButton, showCode(p.id), t('code.copied'));
+  if (copyButton) copyButton.onclick = () => {
+    void syncBeforeSharing(p.id); // the code is about to be used on another device
+    return copyText(copyButton, showCode(p.id), t('code.copied'));
+  };
   // A profile made before passwords were dropped still has one: offer to switch it to code-only sign-in.
   const noPw = $('#pNoPw', root);
   if (noPw) {

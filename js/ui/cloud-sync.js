@@ -19,11 +19,13 @@ function ago(time) {
 /** @param {string} id */
 function statusHtml(id) {
   const { state, error, at } = cloudStatus(id);
-  const when = at && state !== 'saving' ? ' <span class="muted">· ' + esc(ago(at)) + '</span>' : '';
-  const detail = state === 'offline' ? t('cloud.offlineHint')
+  // Unsent work is normal between two syncs, so it is a note and not a warning.
+  const behind = state === 'pending' && !!at;
+  const when = at && (state === 'saved' || behind) ? ' <span class="muted">· ' + esc(ago(at)) + '</span>' : '';
+  const detail = behind ? t('cloud.newer') : state === 'offline' ? t('cloud.offlineHint')
     : state === 'error' ? t(REASONS[error || ''] || 'cloud.error.unreachable') + ' <bdi class="synccode">[' + esc(error || 'network') + ']</bdi>' : '';
-  return '<span class="syncline"><span class="syncdot ' + state + '" aria-hidden="true"></span><b>' +
-    t(state === 'error' ? 'cloud.problem' : `cloud.${state}`) + '</b>' + (state === 'saved' ? when : '') + '</span>' +
+  return '<span class="syncline"><span class="syncdot ' + (behind ? 'saved' : state) + '" aria-hidden="true"></span><b>' +
+    t(state === 'error' ? 'cloud.problem' : behind ? 'cloud.saved' : `cloud.${state}`) + '</b>' + when + '</span>' +
     (detail ? '<span class="small muted syncwhy">' + detail + '</span>' : '');
 }
 /** Syncing is automatic, so this only says where things stand. @param {string} id */

@@ -24,7 +24,7 @@ globalThis.setTimeout = (...args) => realTimeout(...args).unref();
 
 let copies = 0;
 /** Start the app on a device. The same storage again means the app was closed and reopened. */
-async function open(storage, net) {
+async function open(storage, net, signedIn = true) {
   const n = ++copies;
   const dir = join(root, 'd' + n);
   cpSync(new URL('../js', import.meta.url), join(dir, 'js'), { recursive: true });
@@ -41,7 +41,7 @@ async function open(storage, net) {
   const load = (path) => import(pathToFileURL(join(dir, 'js', path)).href);
   const app = { storage, store: await load('core/store.js'), cloud: await load('core/cloud.js'), passwords: await load('core/passwords.js') };
   app.cloud.startCloudSync();
-  if (app.store.students.list.length) app.store.selectStudent(app.store.students.list[0].id);
+  if (signedIn && app.store.students.list.length) app.store.selectStudent(app.store.students.list[0].id);
   return app;
 }
 function cloudServer() {
@@ -112,6 +112,21 @@ test('opening the app on a second device never undoes what the first one changed
     assert.deepEqual(view(app).done, ['1'], 'a day marked not done stays that way');
     assert.equal(view(app).count['あ'], 1);
   }
+});
+
+test('an app waiting at its sign-in screen never sends an empty record', async () => {
+  const server = cloudServer();
+  const phone = await first(server);
+  answer(phone, 'あ');
+  await phone.cloud.flushCloud();
+  server.net.log.length = 0;
+  const waiting = await open(phone.storage, server.send, false);
+  assert.equal(waiting.cloud.cloudStatus(ID).state, 'saved');
+  await waiting.cloud.flushCloud();
+  assert.deepEqual(server.net.log, []);
+  await waiting.cloud.pullCloud(ID);
+  assert.equal(server.api.db()[ID].progress.stats['あ'].c, 1);
+  assert.equal(waiting.store.loadProgress(ID).stats['あ'].c, 1);
 });
 
 test('opening the app with nothing new sends nothing', async () => {
@@ -270,4 +285,52 @@ test('at the same time: three devices end up identical and no answer is lost', a
     assert.deepEqual(['か', 'き', 'く'].map((k) => a.count[k] || 0), given, 'seed ' + seed);
     assert.equal(server.api.db()[ID].student.name, a.name);
   }
+});
+
+test('the cloud is contacted when the app opens and when it closes, and never in between', async () => {
+  const server = cloudServer();
+  const RealDate = Date, realNow = Date.now;
+  let offset = 0;
+  const clock = () => realNow() + offset;
+  globalThis.Date = class extends RealDate { constructor(...args) { super(...(args.length ? args : [clock()])); } static now() { return clock(); } };
+  const minutes = (n) => { offset += n * 60000; };
+  const show = async (state) => {
+    document.visibilityState = state;
+    document.dispatchEvent(new Event('visibilitychange'));
+    await new Promise((resolve) => realTimeout(resolve, 5));
+  };
+  const took = () => server.net.log.splice(0);
+  try {
+    const phone = await first(server);
+    await show('hidden');
+    minutes(600);
+    took();
+    await show('visible');
+    assert.deepEqual(took(), ['read ok'], 'opening looks once');
+    phone.store.updateProgress(() => {});
+    assert.equal(phone.cloud.cloudStatus(ID).state, 'saved', 'writing the same again is not new work');
+    for (let i = 0; i < 90; i++) { answer(phone, 'あ'); minutes(1); }
+    assert.deepEqual(took(), [], 'nothing while studying for 90 minutes');
+    await show('hidden');
+    assert.deepEqual(took(), ['save ok'], 'closing saves once');
+    assert.equal(server.api.db()[ID].progress.stats['あ'].c, 90);
+    for (let i = 0; i < 10; i++) { await show('visible'); await show('hidden'); }
+    assert.deepEqual(took(), [], 'jumping between apps asks nothing');
+    minutes(11);
+    await show('visible');
+    await show('hidden');
+    assert.deepEqual(took(), ['read ok'], 'closing with nothing new sends nothing');
+
+    // A dead server is not hammered, and the work goes out when it is back.
+    let asked = 0;
+    server.net.random = () => { asked++; return 0; };
+    server.net.fail = 1;
+    for (let i = 0; i < 100; i++) { answer(phone, 'い'); minutes(2); await show('hidden'); await show('visible'); }
+    // three tries, then half an hour of rest
+    assert.ok(asked <= 21, 'tries in 200 minutes: ' + asked);
+    server.net.fail = 0;
+    minutes(31);
+    await show('visible');
+    assert.equal(server.api.db()[ID].progress.stats['い'].c, 100);
+  } finally { globalThis.Date = RealDate; document.visibilityState = 'visible'; }
 });

@@ -75,10 +75,10 @@ export const writeCloudVersion = (id, version) => write('hiragana14-cloud-versio
 export const readAgreed = (id) => read('hiragana14-sync-agreed-' + id);
 /** @param {string} id @param {unknown} record */
 export const writeAgreed = (id, record) => write('hiragana14-sync-agreed-' + id, record);
-/** When this device last checked with the cloud (milliseconds). @param {string} id */
-export const readSyncedAt = (id) => read('hiragana14-sync-at-' + id);
-/** @param {string} id @param {number} time */
-export const writeSyncedAt = (id, time) => write('hiragana14-sync-at-' + id, time);
+/** When this device last synced, and how often today. @param {string} id */
+export const readSyncUse = (id) => read('hiragana14-sync-at-' + id);
+/** @param {string} id @param {unknown} use */
+export const writeSyncUse = (id, use) => write('hiragana14-sync-at-' + id, use);
 export const readDeviceTheme = () => read(THEME_KEY);
 /** @param {import('../../types/app').Theme} theme */
 export const writeDeviceTheme = (theme) => write(THEME_KEY, theme);

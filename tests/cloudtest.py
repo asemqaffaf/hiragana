@@ -53,8 +53,19 @@ async def main():
         await asyncio.sleep(61 - time.time() % 60)
 
     async def save(page):
-        # There is no button: this only skips the few seconds the app waits before it syncs by itself.
+        # There is no button: this is the sync that opening and closing the app start.
         await page.evaluate("Promise.all([import('./js/core/cloud.js'), import('./js/core/store.js')]).then(([c, s]) => c.pullCloud(s.me().id))")
+
+    async def view(page, state, minutes):
+        # The app goes out of view (as when it is closed) or comes back, this long after its last sync.
+        await page.evaluate("""([state, minutes]) => {
+            for (const key of Object.keys(localStorage).filter((k) => k.startsWith('hiragana14-sync-at-'))) {
+                const use = JSON.parse(localStorage.getItem(key));
+                localStorage.setItem(key, JSON.stringify({ ...use, at: Date.now() - minutes * 60000 }));
+            }
+            Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
+            document.dispatchEvent(new Event('visibilitychange'));
+        }""", [state, minutes])
 
     try:
         async with async_playwright() as playwright:
@@ -127,14 +138,20 @@ async def main():
             # The older device merges instead of getting stuck: its own unsent edit is kept and sent on the newer version.
             await first.fill('#pfName', 'Stale local name')
             await first.press('#pfName', 'Enter')
-            await first.wait_for_function("document.querySelector('[data-cloud-status]').textContent.startsWith('Synced')", timeout=15000)
+            await first.wait_for_timeout(4000)
+            assert db()[student_id]['student']['name'] == 'Newer cloud name'  # nothing is sent while the app is in use
+            await view(first, 'hidden', 5)
+            for _ in range(40):
+                if db()[student_id]['student']['name'] == 'Stale local name':
+                    break
+                await first.wait_for_timeout(250)
             assert db()[student_id]['student']['name'] == 'Stale local name'
             assert db()[student_id]['progress']['stats']['あ']['c'] == 4
-            # Another device's progress arrives on its own when this one comes back online, without pressing Sync.
+            # Another device's progress arrives on its own when this one is opened again.
             await second.evaluate("import('./js/core/store.js').then(s => s.updateProgress(p => p.stats['あ'] = {b:2,c:9,w:1,t:900}))")
             await save(second)
             assert db()[student_id]['progress']['stats']['あ']['c'] == 9
-            await first.evaluate("window.dispatchEvent(new Event('online'))")
+            await view(first, 'visible', 15)
             await first.wait_for_function("import('./js/core/store.js').then(s => s.state.stats['あ'].c === 9)", timeout=15000)
 
             assert await first.input_value('#pfName') == 'Stale local name'  # the last rename stays, whichever device syncs next
@@ -182,7 +199,7 @@ async def main():
             assert jobs[0]['action'] == 'delete'
             assert 'student' in db()[student_id]
             await c2.set_offline(False)
-            # Earlier syncs may have used this student's 30-requests-a-minute allowance; the queue retries after 15 seconds.
+            # Earlier syncs may have used this student's 30-requests-a-minute allowance; the deletion is tried again.
             await second.wait_for_function("JSON.parse(localStorage.getItem('hiragana14-sync-queue-v1')).length === 0", timeout=60000)
             assert sorted(db()[student_id]) == ['deleted', 'hash']
             await fresh_minute()

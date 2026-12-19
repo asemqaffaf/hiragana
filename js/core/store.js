@@ -254,7 +254,8 @@ export let students = loadStudents();
 
 export const me = () => students.list.find((p) => p.id === students.current) || null;
 export const loadProgress = readProgress;
-export let state = normalize(null);
+// The current student's own record from the start, also while the sign-in screen is up: an empty one must never pass for theirs.
+export let state = normalize(students.current ? readProgress(students.current) : null);
 
 /** @type {Set<() => void>} */
 const progressListeners = new Set();
