@@ -5,6 +5,7 @@ import './ui/drag-select.js';
 import './ui/no-zoom.js';
 import './ui/side-column.js';
 import './ui/glass-press.js';
+import { onSpread } from './ui/spread.js';
 import './ui/repeat.js';
 import { actx, htmlAudio, htmlFails, htmlOK, playTok } from './core/audio.js';
 import { showTab } from './core/nav.js';
@@ -23,7 +24,7 @@ import { renderChart } from './features/chart.js';
 import { renderDaily, renderPhrases } from './features/daily.js';
 import { renderDrill } from './features/drill.js';
 import { enterMeet, renderMeet } from './features/lesson.js';
-import { renderDays, renderPlan } from './features/plan.js';
+import { enterPlan, renderDays, renderPlan } from './features/plan.js';
 import { renderProfile } from './features/profile.js';
 import { renderProgress } from './features/progress.js';
 import { renderRead } from './features/read.js';
@@ -47,7 +48,7 @@ subscribeCloudApplied((id) => {
 });
 function boot() {
   registerPages({
-    plan: { render: renderPlan },
+    plan: { enter: enterPlan, render: renderPlan },
     days: { render: renderDays },
     meet: { enter: enterMeet, render: renderMeet },
     daily: { render: renderDaily },
@@ -61,6 +62,10 @@ function boot() {
   });
   subscribeProgress(() => checkBadges(false));
   initTracking();
+  /* Today shows something else in the open book, so it is drawn again when the phone opens, closes or turns */
+  onSpread(() => {
+    if (me() && !document.body.classList.contains('signed-out')) renderPlan();
+  });
   startCloudSync();
   if (!restoreLogin()) {
     clearCurrentStudent();

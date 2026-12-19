@@ -81,8 +81,8 @@
   html:not(.side-col) body:not(.signed-out):has(#backBar:not([hidden])) .who .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 
-/* ---------- 4. Back, folded ----------
-   In the side column, as on the folded screen in iOS, and on the same side in Arabic. It stays there
+/* ---------- 4. Back, in the side column ----------
+   Folded, and open on its side: in the column as in iOS, and on the same side in Arabic. It stays there
    while the page scrolls. The page's corner grows to include it. side-col is set by js/ui/side-column.js. */
 /* Right above the tab bar, 12px apart like the system's own groups. The clock moves down for a Live Activity (a train, a timer) and a web
    page is not told, but it never comes this far. When the bar opens to show its names (--e, js/ui/lens.js) Back rises with it. */
@@ -117,9 +117,9 @@ html.side-col .backbar:not([hidden]) .back svg{animation:glyphIn .4s ease-out .0
   html.side-col .backbar:not([hidden]) .back,html.side-col .backbar:not([hidden]) .back svg{animation:none}
 }
 
-/* ---------- 6. Folded: the tab bar stands in the side column ----------
-   As iOS does on the folded screen: an upright, icon-only glass capsule at the bottom of the column, under Back. The names stay
-   for VoiceOver. The page keeps clear of the column, so nothing to tap ends up under the controls. Unfolded is not touched. */
+/* ---------- 6. The tab bar stands in the side column ----------
+   Folded, and open on its side, as iOS does: an upright, icon-only glass capsule at the bottom of the column, under Back. The names stay
+   for VoiceOver. The page keeps clear of the column, so nothing to tap ends up under the controls. Open and upright there is no column, so the bar stays at the bottom. */
 html.side-col{--dock:24px}
 html.side-col nav.tabs{top:auto;left:auto;bottom:24px;right:calc(env(safe-area-inset-right,0px) - 60px - 15px * var(--e,0));width:calc(48px + 30px * var(--e,0));padding:6px 0;border-radius:calc(24px + 8px * var(--e,0));transform:none;transform-origin:50% 100%}
 html.side-col nav.tabs:has(.in.swell){transform:scale(1.04)}

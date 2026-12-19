@@ -1,0 +1,127 @@
+/* iPhone Duo open and held sideways: an open book. The fold is the spine, every screen is two facing pages, and Today is the curriculum
+   on one page and the lesson on the other. Loaded after wide.css. Nothing here applies to any other screen. */
+.mpage{display:contents}
+@media (min-width:760px) and (max-width:1100px) and (min-height:500px) and (orientation:landscape){
+  :root{--gut:36px; --half:calc(50vw - 16px - var(--gut) / 2); --corner:200px} /* 200px: the clock reaches this far down on the open screen during a Live Activity */
+  body{--cut:max(0px,min(var(--corner) + 8px - var(--tab-top),var(--col) * 3))} /* from the top of a page to below the clock */
+
+  /* with the side column the two pages share what is left beside it, like the columns in Apple's own apps */
+  html.side-col{--half:calc((100vw - env(safe-area-inset-right,0px) - 20px - var(--gut)) / 2)}
+
+  /* the spine: one thin line that fades out, with a little shade on both sides. Above the pages, so it stays still while they slide */
+  body:not(.signed-out)::before{content:"";position:fixed;z-index:8;top:0;bottom:0;left:calc(16px + var(--half) + var(--gut) / 2);width:56px;translate:-50% 0;pointer-events:none;
+    background:linear-gradient(90deg,transparent 49%,var(--grid) 49%,var(--grid) 51%,transparent 51%),linear-gradient(90deg,transparent,rgba(24,36,30,.055) 50%,transparent);
+    -webkit-mask:linear-gradient(transparent 2%,#000 16%,#000 84%,transparent 98%);mask:linear-gradient(transparent 2%,#000 16%,#000 84%,transparent 98%)}
+
+  /* headings and introductions belong to the first page, they never run across the spine */
+  .subnav .seg{max-width:none;width:var(--half)}
+  .subnav{margin-right:0}
+  html[dir="rtl"] .subnav{margin-right:var(--col)}
+  html[dir="rtl"] .subnav .seg{width:calc(var(--half) - var(--col))}
+  :is(.tab,.pagesnap) > :is(h2,h3,p,.phfilter,.meettop,.result,.btnrow,.missed,.note){width:calc(50% - var(--gut) / 2)}
+
+  /* ---- two facing pages: Quiz, Progress, Profile ---- */
+  :is(.tab,.pagesnap):has(> .cols):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(10,auto) 1fr;column-gap:var(--gut);align-items:start}
+  :is(.tab,.pagesnap):has(> .cols)::before{display:none}
+  :is(.tab,.pagesnap):has(> .cols) > *{grid-column:1;width:auto}
+  :is(.tab,.pagesnap) > .cols{display:contents}
+  :is(.tab,.pagesnap) > .cols > :first-child{grid-column:1;margin-top:14px}
+  :is(.tab,.pagesnap) > .cols > :last-child{grid-column:2;grid-row:1 / -1}
+  /* the page under the clock flows around it: the second page, or the first in Arabic */
+  html[dir="ltr"] :is(.tab,.pagesnap) > .cols > :last-child::before,html[dir="ltr"] .leaf::before,html[dir="rtl"] .toc::before{content:"";float:right;width:max(0px,var(--col) - 8px);height:var(--cut)}
+  html[dir="rtl"] :is(.tab,.pagesnap):has(> .cols) > *{margin-right:var(--col)}
+  html[dir="rtl"] :is(.tab,.pagesnap) > .cols > :first-child::before{content:"";float:right;width:max(0px,var(--col) - 8px);height:max(0px,var(--cut) - 40px)}
+  .col :is(.pghero,.lessons,.groups,.badges,.rounds,.cal,.goalbar){clear:right}
+  .pgseg{margin-top:0}
+
+  /* ---- Today: the curriculum and the lesson ---- */
+  :is(.tab,.pagesnap):has(> .book)::before{display:none}
+  .book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gut);align-items:start}
+  .toc{position:sticky;top:12px;display:flow-root}
+  .toclist{position:relative;clear:right;margin-top:12px;overflow:auto;overscroll-behavior:contain;max-height:max(220px,calc(100svh - var(--dock) - 166px));scrollbar-width:none}
+  html[dir="rtl"]:not(.side-col) .toclist{max-height:max(220px,calc(100svh - var(--dock) - 108px - max(58px,var(--cut))))}
+  .toclist::-webkit-scrollbar{display:none}
+  .toclist [aria-current]{background:var(--jade-soft);opacity:1}
+  .toclist [aria-current] .lt b{color:var(--jade)}
+  .leaf{min-width:0;perspective-origin:0 50%}
+  .leaf .cols{display:block;margin-top:14px}
+  .leaf .lesson{padding-bottom:12px}
+  .leaf .col{margin-top:22px}
+  html[dir="ltr"] .leaf{padding-top:min(20px,var(--cut))}
+  html[dir="ltr"] .leaf::before{height:max(0px,var(--cut) - 20px)}
+  .leaf .lesson,.leaf .ilist,.leaf .btnrow{clear:right}
+  .leaf .dsh .btnrow .btn{min-height:50px}
+  .leaf.turn > *{animation:pageTurn .5s var(--slide) both;transform-origin:calc(var(--gut) / -2) 50%}
+  html[dir="rtl"] .leaf.turn > *{--turn:24deg;transform-origin:calc(100% + var(--gut) / 2) 50%}
+
+  /* ---- Letters: five letters of one row on each page ---- */
+  :is(.tab,.pagesnap):has(> .chartseg):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gut)}
+  :is(.tab,.pagesnap):has(> .chartseg)::before{display:none}
+  :is(.tab,.pagesnap):has(> .chartseg) > *{grid-column:1 / -1}
+  :is(.tab,.pagesnap):has(> .chartseg) > :is(h2,p){grid-column:1;width:auto}
+  :is(.tab,.pagesnap):has(> .chartseg) > .chartseg{grid-column:2;grid-row:1 / span 2;align-self:end;margin:0}
+  html[dir="ltr"] .chartseg{margin-right:max(0px,var(--col) - 8px) !important}
+  html[dir="rtl"] :is(.tab,.pagesnap):has(> .chartseg) > :is(h2,p){margin-right:var(--col)}
+  .chart:not(.y3){grid-template-columns:repeat(5,minmax(0,1fr)) calc(var(--gut) - 12px) repeat(5,minmax(0,1fr))}
+  .chart.y3{grid-template-columns:repeat(3,minmax(0,1fr)) 4px repeat(3,minmax(0,1fr)) calc(var(--gut) - 12px) repeat(3,minmax(0,1fr)) 4px repeat(3,minmax(0,1fr))}
+  .chart.y3 > :nth-child(n){grid-column:auto}
+  .chart.y3 > :nth-child(12n + 7){grid-column:5}
+  .chart.y3 > :nth-child(12n + 10){grid-column:9}
+  .chart.y3 > :nth-child(12n + 13){grid-column:13}
+  .chart.y3 .cell .k{font-size:24px}
+
+  /* ---- Words, Phrases, All days: cards on both pages, none across the spine ---- */
+  .sentences,.dlist{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gut)}
+  .words{grid-template-columns:repeat(2,minmax(0,1fr)) calc(var(--gut) - 16px) repeat(2,minmax(0,1fr))}
+  .words > :nth-child(4n + 3){grid-column:4}
+  .ilist.days{column-gap:var(--gut);column-rule:0;border-radius:0;background:none}
+  .ilist.days li{margin-bottom:6px;border:0;border-radius:16px;background:var(--surface);overflow:hidden}
+  :is(.tab,.pagesnap):has(> .toggles):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gut);align-items:start}
+  :is(.tab,.pagesnap):has(> .toggles)::before{display:none}
+  :is(.tab,.pagesnap):has(> .toggles) > *{grid-column:1 / -1}
+  :is(.tab,.pagesnap):has(> .toggles) > :is(p,.toggles){grid-column:1;width:auto}
+  html[dir="rtl"] :is(.tab,.pagesnap):has(> .toggles) > p{margin-right:var(--col)}
+  :is(.tab,.pagesnap):has(> .toggles) > .rules{grid-column:2;margin-top:14px}
+  .practice-heading{margin-right:max(0px,var(--col) - 8px)}
+
+  /* ---- Write ---- */
+  :is(.tab,.pagesnap):has(> .wgrid):not([hidden]){column-gap:var(--gut)}
+  :is(.tab,.pagesnap):has(> .wgrid) > *{width:auto}
+
+  /* ---- Meet the letters: the letter on one page, its story on the other ---- */
+  :is(.tab,.pagesnap):has(> .meetcard)::before{display:none}
+  .meetcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--gut);align-items:start}
+  .mpage{display:flex;flex-direction:column;align-items:center;min-width:0}
+  .meetcard .hook,.meetcard .ex,.meetcard .morex{max-width:none;width:100%;text-align:start}
+  html[dir="rtl"] :is(.tab,.pagesnap):has(> .meetcard) > h2{margin-right:var(--col)}
+  html[dir="rtl"] .meettop{margin-right:var(--col);width:calc(50% - var(--gut) / 2 - var(--col)) !important}
+  #chartBody > .note{width:calc(50% - var(--gut) / 2)}
+  html[dir="ltr"] .mpage:last-child{padding-top:max(0px,var(--cut) - 84px)}
+  .mpage:last-child .hook{margin-top:0}
+  .meetnav{max-width:none;margin-inline:calc(50% + var(--gut) / 2) 0}
+
+  /* ---- a quiz question: what is asked on one page, the answer on the other ---- */
+  :is(.tab,.pagesnap):has(> :is(.choices,.answer)):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:var(--gut);align-items:start}
+  :is(.tab,.pagesnap):has(> :is(.choices,.answer))::before{display:none}
+  :is(.tab,.pagesnap):has(> :is(.choices,.answer)) > :first-child{grid-column:1 / -1;margin-right:var(--col)}
+  :is(.tab,.pagesnap) > :is(.qsq,.prompt,.bigsay){grid-column:1;grid-row:2 / span 2;justify-self:center;margin-block:16px 0}
+  :is(.tab,.pagesnap) > .qsq{width:min(100%,280px)}
+  :is(.tab,.pagesnap) > .prompt{font-size:96px;margin-top:80px}
+  :is(.tab,.pagesnap) > .bigsay{margin-top:80px}
+  :is(.tab,.pagesnap) > .flash{grid-column:1;grid-row:4}
+  :is(.tab,.pagesnap) > :is(.choices,.answer){grid-column:2;grid-row:2;width:100%;max-width:340px;margin:24px auto 0}
+  :is(.tab,.pagesnap):has(> .answer) > :last-child{grid-column:2;grid-row:3}
+  /* four answers fill their page, so the explanation goes under the question */
+  :is(.tab,.pagesnap) > .choices{grid-row:2 / span 2}
+  :is(.tab,.pagesnap):has(> .choices) > :is(.prompt,.bigsay){grid-row:2;margin-top:40px}
+  :is(.tab,.pagesnap):has(> .choices) > :last-child{grid-column:1;grid-row:3}
+  .fb{width:100%}
+}
+/* iOS sometimes keeps the app 82px lower and shorter after it comes back from the background, so the clock ends higher on the page */
+@media (min-width:760px) and (max-width:1100px) and (min-height:500px) and (max-height:600px) and (orientation:landscape){
+  :root{--corner:118px}
+  .meetsq{width:190px}
+  :is(.tab,.pagesnap) > .choices{max-width:270px}
+}
+@keyframes pageTurn{from{opacity:0;transform:perspective(1400px) rotateY(var(--turn,-24deg))}}
+@media (prefers-reduced-motion:reduce){.leaf.turn > *{animation:none}}

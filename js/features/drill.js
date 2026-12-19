@@ -22,6 +22,7 @@ import {
 } from '../data/letters.js';
 import { recordLessonQuiz } from '../core/lesson.js';
 import { kb } from '../ui/letter-button.js';
+import { isSpread } from '../ui/spread.js';
 import { moveThumb } from '../ui/thumb.js';
 import { K, t } from '../i18n/core.js';
 import { explain } from '../i18n/helpers.js';
@@ -471,7 +472,7 @@ function answer(s, ok, given, btn) {
   };
   const nb = must('#qNext', fb);
   nb.focus({ preventScroll: true });
-  nb.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+  nb.scrollIntoView({ block: isSpread() ? 'nearest' : 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 /** A delayed answer belongs to exactly one question in one round.
  * @param {import('../../types/app').DrillSession} s

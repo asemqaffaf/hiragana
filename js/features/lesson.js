@@ -91,7 +91,7 @@ export function renderMeet() {
     Math.round(((ui.meetI + 1) / list.length) * 100) +
     '%"></i></div></div>';
   h +=
-    '<div class="meetcard"><div class="sq meetsq" id="meetSq">' +
+    '<div class="meetcard"><div class="mpage"><div class="sq meetsq" id="meetSq">' +
     (k.length > 1 ? '<span class="k txt">' + k + '</span>' : '') +
     '</div>';
   h += '<div class="meetrom ltr">' + rom(k) + '</div>';
@@ -101,7 +101,7 @@ export function renderMeet() {
     ' ' +
     t('card.hear') +
     '</button>';
-  h += '<p class="hook">' + explain(k) + '</p>' + exampleHtml(k) + moreExHtml(k) + '</div>';
+  h += '</div><div class="mpage"><p class="hook">' + explain(k) + '</p>' + exampleHtml(k) + moreExHtml(k) + '</div></div>';
   h +=
     '<div class="btnrow meetnav actionbar"><button class="btn" id="meetPrev"' +
     (ui.meetI ? '' : ' disabled') +

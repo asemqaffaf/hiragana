@@ -10,6 +10,8 @@ import { runStep } from './lesson.js';
 import { kb } from '../ui/letter-button.js';
 import { presentSheet } from '../ui/sheet.js';
 import { closeSheet } from '../ui/sheet-state.js';
+import { isSpread } from '../ui/spread.js';
+import { replay } from '../core/motion.js';
 import { byline } from './language.js';
 import { t } from '../i18n/core.js';
 import { fmt } from '../i18n/helpers.js';
@@ -29,32 +31,40 @@ function kanaSquares(list, dense) {
     '</div>'
   );
 }
-/** The card for one plan day: what it teaches, its tasks, and the way to mark it done or not. @param {number} day */
+/** What one plan day teaches, its tasks, and the way to mark it done or not. @param {number} day @param {string} letters the letters, as markup */
+function dayHtml(day, letters) {
+  const plan = PL()[day - 1],
+    doneOn = state.done[day];
+  return (
+    '<div class="dsh"><h3 class="dsh-title">' +
+    t('plan.prevDay', { n: day, title: esc(plan.t) }) +
+    '</h3><p class="dsh-date small muted">' +
+    fmt(addDays(state.start, day - 1)) +
+    (doneOn ? ' · ' + t('plan.prevDone', { date: fmt(doneOn) }) : '') +
+    '</p>' +
+    letters +
+    '<ol class="tasks">' +
+    plan.tasks.map((x) => '<li>' + x + '</li>').join('') +
+    '</ol><div class="btnrow"><button class="btn ' +
+    (doneOn ? '' : 'primary') +
+    '" id="dayToggle">' +
+    (doneOn ? t('plan.markNotDone') : t('plan.markDone', { d: day })) +
+    '</button></div></div>'
+  );
+}
+/** The same day as a card over the page. @param {number} day */
 function openDaySheet(day) {
   const plan = PL()[day - 1];
   if (!plan) return;
-  const doneOn = state.done[day],
-    letters = focusKana(day);
+  const letters = focusKana(day);
   const root = presentSheet(
     t('plan.prevDay', { n: day, title: plan.t }),
-    '<div class="dsh"><h3 class="dsh-title">' +
-      t('plan.prevDay', { n: day, title: esc(plan.t) }) +
-      '</h3><p class="dsh-date small muted">' +
-      fmt(addDays(state.start, day - 1)) +
-      (doneOn ? ' · ' + t('plan.prevDone', { date: fmt(doneOn) }) : '') +
-      '</p>' +
-      (letters.length
-        ? '<p class="dsh-letters" aria-hidden="true">' +
-          letters.map((k) => '<span>' + k + '</span>').join('') +
-          '</p>'
-        : '') +
-      '<ol class="tasks">' +
-      plan.tasks.map((x) => '<li>' + x + '</li>').join('') +
-      '</ol><div class="btnrow"><button class="btn ' +
-      (doneOn ? '' : 'primary') +
-      '" id="dayToggle">' +
-      (doneOn ? t('plan.markNotDone') : t('plan.markDone', { d: day })) +
-      '</button></div></div>',
+    dayHtml(
+      day,
+      letters.length
+        ? '<p class="dsh-letters" aria-hidden="true">' + letters.map((k) => '<span>' + k + '</span>').join('') + '</p>'
+        : '',
+    ),
   );
   const toggle = must('#dayToggle', root);
   toggle.onclick = () => {
@@ -205,13 +215,38 @@ export function renderPlan() {
   h +=
     '<ul class="ilist">' +
     listRow('openDay', t('plan.tasksT')) +
-    listRow('openDays', t('plan.allDays', { total: L }), '<bdi>' + doneCount() + ' / ' + L + '</bdi>') +
+    (isSpread() ? '' : listRow('openDays', t('plan.allDays', { total: L }), '<bdi>' + doneCount() + ' / ' + L + '</bdi>')) +
     listRow('openSettings', t('plan.settingsT')) +
     '</ul>' +
     (n >= 1 && n <= L ? '</div></div>' : '');
   h += '<footer class="credit"><p>' + t('credits') + '</p>' + byline() + '</footer>';
   const root = must('#tab-plan');
-  root.innerHTML = h;
+  if (isSpread()) {
+    const shown = chosen && chosen <= L ? chosen : day,
+      old = $('.toclist', root),
+      at = old ? old.scrollTop : 0,
+      letters = focusKana(shown);
+    root.innerHTML =
+      '<div class="book">' +
+      curriculum(day, shown) +
+      '<section class="leaf">' +
+      (shown === day ? h : dayHtml(shown, letters.length ? kanaSquares(letters, letters.length > 12) : '')) +
+      '</section></div>';
+    bindCurriculum(root, day, shown);
+    const now = $('[aria-current]', root);
+    const list = must('.toclist', root);
+    list.scrollTop = at;
+    if (arriving && now)
+      requestAnimationFrame(() => {
+        if (!list.isConnected) return;
+        arriving = false;
+        list.scrollTop = Math.max(0, now.offsetTop - 64);
+      });
+    if (shown !== day) return;
+  } else {
+    enterPlan();
+    root.innerHTML = h;
+  }
   const gn = $('#goNext', root);
   if (gn)
     gn.onclick = () => {
@@ -239,46 +274,83 @@ export function renderPlan() {
       showTab('drill');
     };
   must('#openDay', root).onclick = () => openDaySheet(day);
-  must('#openDays', root).onclick = () => showTab('days');
+  const od = $('#openDays', root);
+  if (od) od.onclick = () => showTab('days');
   must('#openSettings', root).onclick = openSettingsSheet;
 }
+/** One day in a list of days. @param {number} dn @param {string} attrs */
+function dayRow(dn, attrs) {
+  const p = PL()[dn - 1],
+    n = dayNumber(),
+    done = state.done[dn],
+    status = done ? 'done' : dn === n ? 'now' : dn < n ? 'open' : 'up';
+  return (
+    '<li><button class="irow drow ' +
+    status +
+    '" ' +
+    attrs +
+    '><span class="ldot" aria-hidden="true">' +
+    (done ? CHECK : dn) +
+    '</span><span class="lt"><b>' +
+    p.t +
+    '</b><span class="small muted">' +
+    fmt(addDays(state.start, dn - 1)) +
+    (done ? t('plan.doneSuffix') : '') +
+    '</span></span><span class="kp" aria-hidden="true">' +
+    focusKana(dn).slice(0, 5).join('') +
+    '</span>' +
+    CHEVRON +
+    '</button></li>'
+  );
+}
+const daysTitle = () => '<h2>' + t('plan.allDays', { total: PLEN() }) + '</h2><p class="small muted">' + t('pg.lessonsBig', { v: doneCount(), m: PLEN() }) + '</p>';
 /** The whole plan as one list; a tap opens that day's card. */
 export function renderDays() {
-  const n = dayNumber(),
-    L = PLEN();
-  let h =
-    '<h2>' +
-    t('plan.allDays', { total: L }) +
-    '</h2><p class="small muted">' +
-    t('pg.lessonsBig', { v: doneCount(), m: L }) +
-    '</p><ol class="ilist days">';
-  PL().forEach((p, i) => {
-    const dn = i + 1,
-      done = state.done[dn],
-      fk = focusKana(dn),
-      status = done ? 'done' : dn === n ? 'now' : dn < n ? 'open' : 'up';
-    h +=
-      '<li><button class="irow drow ' +
-      status +
-      '" data-day="' +
-      dn +
-      '"><span class="ldot" aria-hidden="true">' +
-      (done ? CHECK : dn) +
-      '</span><span class="lt"><b>' +
-      p.t +
-      '</b><span class="small muted">' +
-      fmt(addDays(state.start, i)) +
-      (done ? t('plan.doneSuffix') : '') +
-      '</span></span><span class="kp" aria-hidden="true">' +
-      fk.slice(0, 5).join('') +
-      '</span>' +
-      CHEVRON +
-      '</button></li>';
-  });
-  h += '</ol>';
   const root = must('#tab-days');
-  root.innerHTML = h;
-  $$('[data-day]', root).forEach(
-    (b) => (b.onclick = () => openDaySheet(Number(b.dataset.day))),
+  root.innerHTML =
+    daysTitle() + '<ol class="ilist days">' + PL().map((_, i) => dayRow(i + 1, 'data-day="' + (i + 1) + '"')).join('') + '</ol>';
+  $$('[data-day]', root).forEach((b) => (b.onclick = () => openDaySheet(Number(b.dataset.day))));
+}
+
+/* ---------- the open book (iPhone Duo open and sideways, js/ui/spread.js) ---------- */
+/** The day chosen on the curriculum page; null is today's lesson. @type {number | null} */
+let chosen = null;
+/** true until the curriculum has moved to today's row after the page was opened */
+let arriving = true;
+/** Opening Today always shows today's lesson. */
+export function enterPlan() {
+  chosen = null;
+  arriving = true;
+}
+/** The curriculum: every day of the plan, on the first page. @param {number} today @param {number} shown */
+const curriculum = (today, shown) =>
+  '<section class="toc" aria-label="' +
+  t('plan.allDays', { total: PLEN() }) +
+  '">' +
+  daysTitle() +
+  '<ol class="ilist toclist">' +
+  PL()
+    .map((_, i) => dayRow(i + 1, 'data-toc="' + (i + 1) + '"' + (i + 1 === shown ? ' aria-current="true"' : '')))
+    .join('') +
+  '</ol></section>';
+/** @param {HTMLElement} root @param {number} today @param {number} shown */
+function bindCurriculum(root, today, shown) {
+  $$('[data-toc]', root).forEach(
+    (b) =>
+      (b.onclick = () => {
+        const day = Number(b.dataset.toc);
+        if (day === shown) return;
+        chosen = day === today ? null : day;
+        renderPlan();
+        must('[data-toc="' + day + '"]', root).focus({ preventScroll: true });
+        replay($('.leaf', root), 'turn');
+      }),
   );
+  const toggle = $('#dayToggle', root);
+  if (toggle)
+    toggle.onclick = () => {
+      setDayComplete(shown, !state.done[shown]);
+      renderAll();
+      must('#dayToggle', root).focus({ preventScroll: true });
+    };
 }
