@@ -3,6 +3,8 @@ import './ui/sheet-swipe.js';
 import './ui/home-button.js';
 import './ui/drag-select.js';
 import './ui/no-zoom.js';
+import './ui/side-column.js';
+import './ui/glass-press.js';
 import './ui/repeat.js';
 import { actx, htmlAudio, htmlFails, htmlOK, playTok } from './core/audio.js';
 import { showTab } from './core/nav.js';

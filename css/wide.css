@@ -13,10 +13,10 @@
   .wrap{padding-right:16px}
   .signed-out .wrap{padding-top:max(18px,min(92px,var(--col) * 2))}
   /* a corner the size of the clock and camera: headings wrap beside it, cards start under it (--tab-top: where the page starts) */
-  body{--tab-top:66px}
+  body{--tab-top:66px; --flow:var(--corner)}
   body:has(#subnav:not([hidden])){--tab-top:124px}
   body:has(#tab-profile:not([hidden])){--tab-top:16px}
-  .tab::before,.pagesnap::before{content:"";float:right;width:max(0px,var(--col) - 8px);height:max(0px,min(var(--corner) + 8px - var(--tab-top),var(--col) * 3))}
+  .tab::before,.pagesnap::before{content:"";float:right;width:max(0px,var(--col) - 8px);height:max(0px,min(var(--flow) + 8px - var(--tab-top),var(--col) * 3))}
   .subnav{margin-right:max(0px,var(--col) - 8px)}
   :is(.tab,.pagesnap) > :is(.cols,.lesson,.ilist,.btnrow,h3,#chartBody,.toggles,.rules,.phfilter,.words,.dlist,.sentences,.meetcard,.qsq,.prompt,.bigsay,.choices,.wgrid){clear:right}
   /* while the page scrolls, nothing shows behind the clock */
@@ -76,6 +76,40 @@
 @media (max-width:600px){
   body:not(.signed-out) header.top .ttl{flex:1 0 auto}
   body:not(.signed-out) #appBrand{white-space:nowrap}
-  body:not(.signed-out):has(#backBar:not([hidden])) .who{padding-inline:4px;min-width:0}
-  body:not(.signed-out):has(#backBar:not([hidden])) .who .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body:not(.signed-out) .who{min-width:0}
+  html:not(.side-col) body:not(.signed-out):has(#backBar:not([hidden])) .who{padding-inline:4px;min-width:0}
+  html:not(.side-col) body:not(.signed-out):has(#backBar:not([hidden])) .who .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+/* ---------- 4. Back, folded ----------
+   Under the clock in the side column, where iOS puts it on the folded screen, and on the same side in Arabic. It stays there
+   while the page scrolls. The page's corner grows to include it. side-col is set by js/ui/side-column.js. */
+html.side-col .backbar{position:fixed;z-index:13;top:166px;right:calc(env(safe-area-inset-right,0px) / 2 - 16px)}
+html.side-col body:has(#backBar:not([hidden])){--flow:212px}
+html.side-col body:has(.pagesnap) header.top{z-index:13} /* while pages slide, Back stays above the clock's corner */
+
+/* ---------- 5. Back moves like iOS 26 glass ----------
+   Touch: it swells, light gathers under the finger, and it leans toward the finger like gel (js/ui/glass-press.js).
+   Let go: it springs back. Folded, it condenses out of a blur when it arrives and dissolves when it leaves. */
+.back{touch-action:none;transform:translate(var(--lx,0px),var(--ly,0px)) rotate(var(--la,0rad)) scale(calc(1 + var(--ls,0)),calc(1 - var(--ls,0) * .6)) rotate(calc(var(--la,0rad) * -1));
+  transition:scale .6s var(--spring),transform .6s var(--spring),opacity .22s ease-out,box-shadow .3s}
+.back::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s ease-out;
+  background:radial-gradient(circle at var(--gx,22px) var(--gy,22px),rgba(255,255,255,.75),rgba(255,255,255,.18) 45%,transparent 75%)}
+:root[data-theme="dark"] .back::before{background:radial-gradient(circle at var(--gx,22px) var(--gy,22px),rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,transparent 75%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .back::before{background:radial-gradient(circle at var(--gx,22px) var(--gy,22px),rgba(255,255,255,.34),rgba(255,255,255,.08) 45%,transparent 75%)}}
+.back svg{position:relative}
+.back.held,.back:active{scale:1.16;filter:none;transition:scale .28s var(--spring),transform .08s linear}
+.back.held::before,.back:active::before{opacity:1;transition-duration:.12s}
+
+html.side-col .backbar{transition:display .3s allow-discrete}
+html.side-col .backbar[hidden]{pointer-events:none}
+html.side-col .backbar[hidden] .back{pointer-events:none;opacity:0;scale:.55;transition:opacity .2s ease-in,scale .28s ease-in}
+html.side-col .backbar:not([hidden]) .back{animation:glassIn .62s var(--spring-soft) backwards}
+html.side-col .backbar:not([hidden]) .back svg{animation:glyphIn .4s ease-out .08s backwards}
+@keyframes glassIn{from{opacity:0;scale:.45;-webkit-backdrop-filter:blur(0) saturate(1) brightness(1.5);backdrop-filter:blur(0) saturate(1) brightness(1.5)}45%{opacity:1}}
+@keyframes glyphIn{from{opacity:0;filter:blur(5px)}}
+@media (prefers-reduced-motion:reduce){
+  .back.held,.back:active{scale:1}
+  .back::before,html.side-col .backbar,html.side-col .backbar[hidden] .back{transition:none}
+  html.side-col .backbar:not([hidden]) .back,html.side-col .backbar:not([hidden]) .back svg{animation:none}
 }
