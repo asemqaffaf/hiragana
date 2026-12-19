@@ -181,4 +181,4 @@ If the application ever outgrows Google Drive JSON storage:
    ```
 
 2. **Client Compatibility:**
-   Because [`js/core/cloud.js`](../js/core/cloud.js) encapsulates synchronization behind `queueCloudSave()`, `syncNow()`, and `signInCloud()`, migrating to Firestore only requires updating the transport layer in `requestCloud()`, leaving all UI, study sessions, and offline queues completely unchanged.
+   Because [`js/core/cloud.js`](../js/core/cloud.js) encapsulates synchronization behind `queueCloudSave()`, `pullCloud()`, and `signInCloud()`, migrating to Firestore only requires updating the transport layer in `requestCloud()`, leaving all UI, study sessions, and offline queues completely unchanged.

@@ -265,10 +265,8 @@ html.android nav.tabs{--gap:28px}
 .pwrow{display:flex;gap:8px;align-items:stretch}
 .pwrow input{flex:1;min-width:0}
 .pwshow{flex:none;min-width:64px;border:0;border-radius:12px;background:var(--gray-fill,#e6e8e7);color:var(--jade);font:inherit;font-weight:600;padding:0 14px;cursor:pointer}
-/* sync: one line that says where things stand, and one button */
-.syncbox{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 12px 12px 14px;padding-inline:14px 12px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--grid)}
-.syncbox > div{min-width:0;flex:1}
-.syncbox .btn{flex:none}
+/* sync is automatic: one quiet line says where things stand */
+.syncbox{margin:12px 0;padding:0 14px}
 .syncline{display:flex;align-items:center;flex-wrap:wrap;gap:0 7px}
 .syncdot{width:9px;height:9px;border-radius:50%;background:var(--jade);flex:none}
 .syncdot:is(.pending,.offline){background:#c98a1b}

@@ -32,6 +32,8 @@ const QUIET = 2500; // wait this long after a change, so a burst of answers is o
 const SPACING = 15000; // and leave this long between automatic saves
 const POLL = 20000; // look for other devices' changes this often while the app is in view
 const TIMEOUT = 25000;
+const LOCKED = 16 * 60000; // the server refuses everything for 15 minutes after too many wrong sign-ins
+const TWICE_A_DAY = 12 * 60 * 60000;
 /** Problems that trying again cannot fix. Everything else is retried until it works. */
 const NEEDS_PERSON = new Set(['not yours', 'locked', 'deleted', 'too large', 'bad record', 'bad id', 'bad secret', 'local storage']);
 
@@ -41,8 +43,10 @@ const statuses = new Map();
 const listeners = new Set();
 /** @type {Set<(id: string) => void>} */
 const appliedListeners = new Set();
-/** Students with a problem only a person can solve: left alone until the Sync button, a new sign-in or a new launch. @type {Set<string>} */
-const stopped = new Set();
+/** Students with a problem that needs a person, and when to look again anyway: there is no button for it, so the app must recover by itself.
+ * Opening the app or signing in also clears it. @type {Map<string, number>} */
+const stopped = new Map();
+const isStopped = (/** @type {string} */ id) => (stopped.get(id) ?? 0) > Date.now();
 /** Students deleted here whose cloud copy is still to be deleted. @type {Set<string>} */
 const deletes = new Set();
 /** Used when the browser refuses to store the agreed copy. @type {Map<string, Agreed>} */
@@ -302,9 +306,9 @@ function failed(message) {
 function run({ look, all } = {}) {
   if (!syncOn) return Promise.resolve();
   const next = line.then(async () => {
-    // Offline: wait for the connection to come back. The Sync button tries anyway, in case the browser is wrong about it.
+    // Offline: wait for the connection to come back.
     if (navigator.onLine === false && !all) {
-      for (const id of touched) if (!stopped.has(id)) status(id, 'offline');
+      for (const id of touched) if (!isStopped(id)) status(id, 'offline');
       return;
     }
     lastRun = Date.now();
@@ -319,7 +323,7 @@ function run({ look, all } = {}) {
       status(id, 'saved');
     }
     for (const id of new Set([...(look ? [look] : []), ...touched])) {
-      if (stopped.has(id) && !all) continue;
+      if (isStopped(id) && !all) continue;
       if (touched.has(id)) status(id, 'saving');
       try {
         await exchange(id, look === id);
@@ -329,7 +333,7 @@ function run({ look, all } = {}) {
         const message = messageOf(error);
         if (students.list.some((p) => p.id === id) && hasUnsent(id)) touched.add(id);
         if (NEEDS_PERSON.has(message)) {
-          stopped.add(id);
+          stopped.set(id, Date.now() + (message === 'locked' ? LOCKED : TWICE_A_DAY));
           status(id, 'error', message);
         } else {
           failed(message);
@@ -338,7 +342,7 @@ function run({ look, all } = {}) {
         }
       }
     }
-    if (Array.from(touched).some((id) => !stopped.has(id))) wake(lastRun + SPACING);
+    if (Array.from(touched).some((id) => !isStopped(id))) wake(lastRun + SPACING);
   });
   line = next.catch(() => {});
   return line;
@@ -348,7 +352,7 @@ function run({ look, all } = {}) {
 export function queueCloudSave(id) {
   if (!syncOn || !validId(id) || deletes.has(id) || !students.list.some((p) => p.id === id)) return;
   touched.add(id);
-  if (stopped.has(id)) return;
+  if (isStopped(id)) return;
   if (statuses.get(id)?.state !== 'saving') status(id, navigator.onLine === false ? 'offline' : 'pending');
   wake(Math.max(Date.now() + QUIET, lastRun + SPACING));
 }
@@ -374,22 +378,9 @@ export async function saveCloudNow(id) {
 }
 /** Bring in what other devices saved. @param {string} [id] */
 export async function pullCloud(id = me()?.id) {
-  if (!id || !validId(id) || stopped.has(id)) return;
+  if (!id || !validId(id) || isStopped(id)) return;
   await run({ look: id });
 }
-/** The Sync button: both ways, at once, whatever happened before. @param {string} id */
-export async function syncNow(id) {
-  if (!validId(id)) return;
-  stopped.delete(id);
-  failures = 0;
-  notBefore = 0;
-  status(id, 'saving');
-  await run({ look: id, all: true });
-  // Something was studied, or a reply was lost, during the exchange.
-  for (let i = 0; i < 2 && !stopped.has(id) && (touched.has(id) || failures); i++) await run({ look: id, all: true });
-  if (failures && !stopped.has(id)) status(id, navigator.onLine === false ? 'offline' : 'error', statuses.get(id)?.error || 'network');
-}
-
 /** Try a request a person is waiting for up to three times. @template T @param {() => Promise<T>} request @returns {Promise<T>} */
 async function persistently(request) {
   for (let attempt = 0; ; attempt++) {

@@ -181,7 +181,7 @@ test('client passwords, cross-device login, retry and deletion', async () => {
   assert.equal(store.state.stats.う.c, 9);
   assert.equal(cloud.cloudStatus('first').state, 'saved');
   const before = requests.length;
-  await cloud.syncNow('first');
+  await cloud.pullCloud('first');
   assert.equal(applied.length, 1, 'an unchanged cloud copy is not re-applied');
   assert.deepEqual(requests.slice(before).map((data) => data.action), ['read'], 'a sync with nothing new only looks');
 
@@ -252,7 +252,6 @@ test('a guest stays on this device: nothing is queued, read or sent to the cloud
   store.updateStudent(store.GUEST_ID, { name: 'Visitor' });
   await cloud.saveCloudNow(store.GUEST_ID);
   await cloud.pullCloud(store.GUEST_ID);
-  await cloud.syncNow(store.GUEST_ID);
   await cloud.flushCloud();
   assert.equal(requests.length, before, 'no request was made for the guest');
   assert.equal(cloud.pendingCloudDeletes(), 0);

@@ -84,9 +84,13 @@ async function another(server) {
   app.store.addStudent(data.student, data.progress);
   return app;
 }
+/** Send and fetch, as the app does while it is open. */
+async function sync(app) {
+  for (let i = 0; i < 3; i++) await app.cloud.pullCloud(ID);
+}
 async function settle(server, apps) {
   server.net.fail = 0;
-  for (let i = 0; i < 3; i++) for (const app of apps) await app.cloud.syncNow(ID);
+  for (let i = 0; i < 3; i++) for (const app of apps) await sync(app);
 }
 
 test('opening the app on a second device never undoes what the first one changed', async () => {
@@ -119,7 +123,7 @@ test('opening the app with nothing new sends nothing', async () => {
   await again.cloud.flushCloud();
   assert.deepEqual(server.net.log, ['read ok']);
   answer(again, 'い');
-  await again.cloud.syncNow(ID);
+  await again.cloud.pullCloud(ID);
   assert.deepEqual(server.net.log, ['read ok', 'save ok'], 'an accepted save also proves nothing was waiting in the cloud');
 });
 
@@ -184,6 +188,26 @@ test('a student deleted elsewhere stays usable here and stops asking', async () 
   assert.equal(view(laptop).count['あ'], 2);
 });
 
+test('a problem that needs a person is tried again by itself, without a button', async () => {
+  const server = cloudServer();
+  const phone = await first(server);
+  const now = Date.now;
+  try {
+    for (let i = 0; i < 10; i++) server.api.post({ id: ID, secret: 'f'.repeat(64), action: 'read' }); // someone guesses until the id locks
+    answer(phone, 'あ');
+    await phone.cloud.flushCloud();
+    assert.equal(phone.cloud.cloudStatus(ID).error, 'locked');
+    const asked = server.net.log.length;
+    await phone.cloud.pullCloud(ID);
+    assert.equal(server.net.log.length, asked, 'it does not keep asking meanwhile');
+    Date.now = () => now() + 17 * 60000;
+    server.api.unlock();
+    await phone.cloud.pullCloud(ID);
+    assert.equal(phone.cloud.cloudStatus(ID).state, 'saved');
+    assert.equal(server.api.db()[ID].progress.stats['あ'].c, 1);
+  } finally { Date.now = now; }
+});
+
 const EDITS = [
   (app, r) => app.store.updateStudent(ID, { name: 'Name ' + Math.floor(r() * 1000) }),
   (app, r) => app.store.updateStudent(ID, { goal: { pace: [7, 14, 21][Math.floor(r() * 3)], min: 10, reason: 'jlpt' } }),
@@ -204,9 +228,9 @@ test('taking turns: each device always sees exactly what the last one left, howe
       const who = turn % 2;
       server.net.fail = 0.3;
       if (r() < 0.4) apps[who] = await open(apps[who].storage, server.send);
-      for (let i = 0; i < 9 && apps[who].cloud.cloudStatus(ID).state !== 'saved'; i++) await apps[who].cloud.syncNow(ID);
+      for (let i = 0; i < 9 && apps[who].cloud.cloudStatus(ID).state !== 'saved'; i++) await sync(apps[who]);
       server.net.fail = 0;
-      await apps[who].cloud.syncNow(ID);
+      await sync(apps[who]);
       if (expected) assert.deepEqual(view(apps[who]), expected, `seed ${seed}, turn ${turn}`);
       server.net.fail = 0.3;
       for (let i = 0; i < 4; i++) {
@@ -217,7 +241,7 @@ test('taking turns: each device always sees exactly what the last one left, howe
       }
       expected = view(apps[who]);
       server.net.fail = 0;
-      await apps[who].cloud.syncNow(ID);
+      await sync(apps[who]);
       assert.deepEqual(view(apps[who]), expected, `seed ${seed}, turn ${turn}: syncing changed this device's own work`);
     }
   }

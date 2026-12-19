@@ -1,4 +1,4 @@
-import { cloudStatus, saveCloudNow, syncNow, syncOn } from '../core/cloud.js';
+import { cloudStatus, saveCloudNow, syncOn } from '../core/cloud.js';
 import { goalOf } from '../core/plan.js';
 import { renderAll } from '../core/render-all.js';
 import {
@@ -295,12 +295,6 @@ export function renderProfile() {
       } catch (error) { noPwBtn.disabled = false; }
     };
   }
-  const cloudSave = $('#cloudSave', root, HTMLButtonElement);
-  if (cloudSave) cloudSave.onclick = async () => {
-    cloudSave.disabled = true;
-    try { await syncNow(p.id); }
-    finally { cloudSave.disabled = false; }
-  };
   pfMsg = '';
   /** @param {Partial<import('../../types/app').Theme>} patch */
   const setTheme = (patch) => {

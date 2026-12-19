@@ -53,8 +53,8 @@ async def main():
         await asyncio.sleep(61 - time.time() % 60)
 
     async def save(page):
-        await page.click('#cloudSave')
-        await page.wait_for_function("document.querySelector('#cloudSave') && !document.querySelector('#cloudSave').disabled")
+        # There is no button: this only skips the few seconds the app waits before it syncs by itself.
+        await page.evaluate("Promise.all([import('./js/core/cloud.js'), import('./js/core/store.js')]).then(([c, s]) => c.pullCloud(s.me().id))")
 
     try:
         async with async_playwright() as playwright:
@@ -138,7 +138,7 @@ async def main():
             await first.wait_for_function("import('./js/core/store.js').then(s => s.state.stats['あ'].c === 9)", timeout=15000)
 
             assert await first.input_value('#pfName') == 'Stale local name'  # the last rename stays, whichever device syncs next
-            assert await first.locator('#cloudRestore').count() == 0  # one button does everything
+            assert await first.locator('#cloudRestore, #cloudSave').count() == 0  # syncing needs no button
             await first.screenshot(path=str(ROOT / 'shots/cloud-profile-en.png'), full_page=True)
 
             await fresh_minute()
@@ -156,7 +156,7 @@ async def main():
             # A device with nothing waiting to send picks up the other device's progress without being asked.
             await second.evaluate("import('./js/core/store.js').then(s => s.updateProgress(p => p.stats['い'] = {b:1,c:5,w:0,t:300}))")
             await save(second)
-            await first.click('#cloudSave')
+            await save(first)
             for _ in range(40):
                 if await first.evaluate("import('./js/core/store.js').then(s => s.state.stats['い'] ? s.state.stats['い'].c : 0)") == 5:
                     break
@@ -203,7 +203,7 @@ async def main():
             await guest.locator('body:not(.signed-out)').wait_for()
             assert await guest.evaluate("import('./js/core/store.js').then(s => s.me().id)") == 'guest'
             await open_profile(guest)
-            assert await guest.locator('#cloudSave').count() == 0
+            assert await guest.locator('[data-cloud-status]').count() == 0
             assert len(requests) == sent, requests[sent:]
             await guest.click('#pSwitch')
             await guest.click('#login [data-mode="new"]')

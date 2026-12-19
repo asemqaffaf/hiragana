@@ -26,11 +26,10 @@ function statusHtml(id) {
     t(state === 'error' ? 'cloud.problem' : `cloud.${state}`) + '</b>' + (state === 'saved' ? when : '') + '</span>' +
     (detail ? '<span class="small muted syncwhy">' + detail + '</span>' : '');
 }
-/** @param {string} id */
+/** Syncing is automatic, so this only says where things stand. @param {string} id */
 export function cloudPanel(id) {
   if (!syncOn || isGuest(id)) return '';
-  return '<div class="syncbox"><div role="status" aria-live="polite" data-cloud-status="' + esc(id) + '">' + statusHtml(id) +
-    '</div><button class="btn" type="button" id="cloudSave">' + t('cloud.save') + '</button></div>';
+  return '<div class="syncbox" role="status" aria-live="polite" data-cloud-status="' + esc(id) + '">' + statusHtml(id) + '</div>';
 }
 export function cloudDeleteNote() {
   if (!syncOn) return '';

@@ -128,5 +128,6 @@ export function appsScriptFixture(initial = {}) {
     files: () => files,
     folders: () => folders,
     cache: () => cache,
+    unlock: () => { const all = JSON.parse(content); for (const id of Object.keys(all)) delete all[id].lockedUntil; content = JSON.stringify(all); cache.clear(); },
   };
 }
