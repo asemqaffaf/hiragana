@@ -265,6 +265,19 @@ html.android nav.tabs{--gap:28px}
 .pwrow{display:flex;gap:8px;align-items:stretch}
 .pwrow input{flex:1;min-width:0}
 .pwshow{flex:none;min-width:64px;border:0;border-radius:12px;background:var(--gray-fill,#e6e8e7);color:var(--jade);font:inherit;font-weight:600;padding:0 14px;cursor:pointer}
+/* sync: one line that says where things stand, and one button */
+.syncbox{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 12px 12px 14px;padding-inline:14px 12px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--grid)}
+.syncbox > div{min-width:0;flex:1}
+.syncbox .btn{flex:none}
+.syncline{display:flex;align-items:center;flex-wrap:wrap;gap:0 7px}
+.syncdot{width:9px;height:9px;border-radius:50%;background:var(--jade);flex:none}
+.syncdot:is(.pending,.offline){background:#c98a1b}
+.syncdot.error{background:#e5484d}
+.syncdot.saving{animation:syncPulse 1s ease-in-out infinite alternate}
+.syncwhy{display:block;margin-top:4px}
+.synccode{opacity:.7}
+@keyframes syncPulse{to{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.syncdot.saving{animation:none}}
 .codebox h4{margin:16px 0 8px;font-size:15px}
 .linkor{margin:14px 0 6px}
 #lkCode{width:100%;font-size:15px;word-break:break-all}

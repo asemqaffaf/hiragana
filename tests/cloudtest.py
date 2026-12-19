@@ -75,7 +75,7 @@ async def main():
             await first.wait_for_function("document.querySelector('#pCopy').textContent === 'Copied' || document.querySelector('#pCopy').textContent === 'Could not copy'")
             assert await first.locator('#pShare').count() == 0  # the code is the only thing to share
             await save(first)
-            assert await first.locator('[data-cloud-status]').last.inner_text() == 'Saved to cloud.'
+            assert (await first.locator('[data-cloud-status]').last.inner_text()).startswith('Synced')
             assert await first.locator('#cloudSummary').count() == 0
             await first.evaluate("import('./js/core/store.js').then(s => s.updateProgress(p => p.stats['あ'] = {b:2,c:4,w:1,t:600}))")
             await save(first)
@@ -127,7 +127,7 @@ async def main():
             # The older device merges instead of getting stuck: its own unsent edit is kept and sent on the newer version.
             await first.fill('#pfName', 'Stale local name')
             await first.press('#pfName', 'Enter')
-            await first.wait_for_function("document.querySelector('[data-cloud-status]').textContent === 'Saved to cloud.'", timeout=15000)
+            await first.wait_for_function("document.querySelector('[data-cloud-status]').textContent.startsWith('Synced')", timeout=15000)
             assert db()[student_id]['student']['name'] == 'Stale local name'
             assert db()[student_id]['progress']['stats']['あ']['c'] == 4
             # Another device's progress arrives on its own when this one comes back online, without pressing Sync.
@@ -137,10 +137,8 @@ async def main():
             await first.evaluate("window.dispatchEvent(new Event('online'))")
             await first.wait_for_function("import('./js/core/store.js').then(s => s.state.stats['あ'].c === 9)", timeout=15000)
 
-            await first.click('#cloudRestore')
-            await first.click('#cloudRestore')
-            await first.wait_for_function("document.querySelector('[data-cloud-status]').textContent === 'Cloud copy restored.'")
-            assert await first.input_value('#pfName') == 'Newer cloud name'  # the second device saved last, and the first one pulled it
+            assert await first.input_value('#pfName') == 'Stale local name'  # the last rename stays, whichever device syncs next
+            assert await first.locator('#cloudRestore').count() == 0  # one button does everything
             await first.screenshot(path=str(ROOT / 'shots/cloud-profile-en.png'), full_page=True)
 
             await fresh_minute()
@@ -191,7 +189,7 @@ async def main():
             await first.fill('#pfName', 'Too late')
             await first.press('#pfName', 'Enter')
             await save(first)
-            assert 'No cloud copy' in await first.locator('[data-cloud-status]').last.inner_text()
+            assert '[deleted]' in await first.locator('[data-cloud-status]').last.inner_text()
             assert sorted(db()[student_id]) == ['deleted', 'hash']
             # A guest needs no account: nothing is sent to the cloud, it survives a reload, and progress can move to a new profile.
             sent = len(requests)
@@ -205,7 +203,7 @@ async def main():
             await guest.locator('body:not(.signed-out)').wait_for()
             assert await guest.evaluate("import('./js/core/store.js').then(s => s.me().id)") == 'guest'
             await open_profile(guest)
-            assert await guest.locator('#cloudSave').count() == 0 and await guest.locator('#cloudRestore').count() == 0
+            assert await guest.locator('#cloudSave').count() == 0
             assert len(requests) == sent, requests[sent:]
             await guest.click('#pSwitch')
             await guest.click('#login [data-mode="new"]')

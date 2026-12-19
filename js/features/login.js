@@ -14,7 +14,6 @@ import {
   loadProgress,
   me,
   removeStudent,
-  restoreStudent,
   selectStudent,
   setDeviceLanguage,
   students,
@@ -281,6 +280,7 @@ export function showLogin() {
     e.preventDefault();
     const button = must('button[type=submit]', cloudSignIn, HTMLButtonElement);
     button.disabled = true;
+    must('#csMsg', cloudSignIn).textContent = t('auth.opening');
     try {
       const id = cleanCode(must('#csId', cloudSignIn, HTMLInputElement).value);
       const typed = must('#csPassword', cloudSignIn, HTMLInputElement).value;
@@ -296,17 +296,21 @@ export function showLogin() {
       } else {
         const data = await signInCloud(id, password);
         if (!cloudSignIn.isConnected) return;
-        if (local) restoreStudent(data.student, data.progress);
-        else addStudent(data.student, data.progress);
+        // A copy already on this device was combined with the cloud's, not replaced.
+        if (!local) addStudent(data.student, data.progress);
         login(id, true);
       }
     } catch (error) {
       const code = error instanceof Error ? error.message : '';
+      // Only a profile that still has its own password needs the password box.
+      if (code === 'not yours') $('#csOld', cloudSignIn, HTMLDetailsElement)?.setAttribute('open', '');
       const plain = !must('#csPassword', cloudSignIn, HTMLInputElement).value;
-      if (plain && !['deployment', 'network', 'pending', 'locked', 'busy', 'full'].includes(code)) $('#csOld', cloudSignIn, HTMLDetailsElement)?.setAttribute('open', '');
-      must('#csMsg', cloudSignIn).textContent = t(plain && !['deployment', 'network', 'pending', 'locked', 'busy', 'full'].includes(code) ? 'auth.wrongCode' : code === 'deployment' ? 'cloud.error.deployment' :
-        code === 'network' ? 'cloud.error.network' : code === 'pending' ? 'auth.pending' : code === 'length' ? 'auth.length' :
-        code === 'bad code' ? 'auth.badCode' : code === 'locked' ? 'auth.locked' : code === 'busy' || code === 'full' ? 'auth.busy' : 'auth.wrong');
+      /** @type {Record<string, import('../../types/app').TextKey>} */
+      const reasons = {
+        'not found': 'auth.notFound', credentials: 'auth.notFound', deleted: 'auth.deleted', 'not yours': plain ? 'auth.wrongCode' : 'auth.wrong',
+        network: navigator.onLine === false ? 'auth.offline' : 'auth.unreachable', pending: 'auth.pending', length: 'auth.length', 'bad code': 'auth.badCode', locked: 'auth.locked',
+      };
+      must('#csMsg', cloudSignIn).textContent = t(reasons[code] || 'auth.unreachable');
     } finally { button.disabled = false; }
   };
   must('#newStudent', root).onsubmit = async (e) => {

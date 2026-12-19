@@ -89,6 +89,8 @@ test('password enrollment rotates legacy credentials and supports safe retries a
 globalThis.window = new EventTarget();
 window.matchMedia = () => ({ matches: false });
 globalThis.document = new EventTarget();
+const realInterval = globalThis.setInterval;
+globalThis.setInterval = (...args) => realInterval(...args).unref(); // polling must not keep the test run alive
 const values = new Map();
 globalThis.localStorage = {
   getItem: (key) => values.get(key) ?? null,
@@ -110,7 +112,7 @@ globalThis.fetch = async (_url, options) => {
 };
 
 // Serial: these cases intentionally share one running app and outbox.
-test('client passwords, cross-device login, queue isolation, restore, retry and deletion', async () => {
+test('client passwords, cross-device login, retry and deletion', async () => {
   await passwords.setPassword('first', 'my-long-test-password');
   assert.equal(await passwords.verifyPassword('first', 'wrong-password'), false);
   assert.equal(await passwords.verifyPassword('first', 'my-long-test-password'), true);
@@ -130,16 +132,13 @@ test('client passwords, cross-device login, queue isolation, restore, retry and 
   await assert.rejects(cloud.signInCloud('first', 'wrong-password'), /not yours/);
 
   store.selectStudent('first');
-  store.updateProgress((state) => { state.stats.あ.c = 20; });
-  await cloud.restoreCloud('first');
-  assert.equal(store.state.stats.あ.c, 3, 'restore replaces pending local changes');
-  assert.equal(store.me().av.img, 'private-photo', 'restore retains the local photo');
-
   intercept = async () => new Response('<html>Script function not found</html>');
   store.updateStudent('first', { name: 'Offline edit' });
   await cloud.flushCloud();
-  assert.equal(cloud.cloudStatus('first').error, 'deployment');
-  assert.equal(JSON.parse(values.get('hiragana14-sync-queue-v1')).length, 1);
+  assert.equal(cloud.cloudStatus('first').state, 'pending', 'one failed try is not shown as a problem');
+  await cloud.flushCloud();
+  await cloud.flushCloud();
+  assert.deepEqual([cloud.cloudStatus('first').state, cloud.cloudStatus('first').error], ['error', 'deployment']);
   intercept = undefined;
   await cloud.flushCloud();
   assert.equal(api.db().first.student.name, 'Offline edit');
@@ -148,6 +147,7 @@ test('client passwords, cross-device login, queue isolation, restore, retry and 
   intercept = (data) => new Promise((resolve) => { release = () => resolve(new Response(JSON.stringify(api.post(data)))); });
   store.updateStudent('first', { name: 'Earlier edit' });
   const writing = cloud.flushCloud();
+  while (!release) await new Promise((resolve) => setTimeout(resolve, 1));
   store.updateStudent('first', { name: 'Latest edit' });
   release();
   await writing;
@@ -177,12 +177,13 @@ test('client passwords, cross-device login, queue isolation, restore, retry and 
   await cloud.pullCloud('first');
   assert.deepEqual(applied, ['first']);
   assert.equal(store.me().name, 'Renamed elsewhere');
+  assert.equal(store.me().av.img, 'private-photo', 'the photo on this device is kept');
   assert.equal(store.state.stats.う.c, 9);
   assert.equal(cloud.cloudStatus('first').state, 'saved');
   const before = requests.length;
   await cloud.syncNow('first');
   assert.equal(applied.length, 1, 'an unchanged cloud copy is not re-applied');
-  assert.deepEqual(requests.slice(before).map((data) => data.action), ['save', 'read'], 'a sync with nothing new sends this device once and reads once');
+  assert.deepEqual(requests.slice(before).map((data) => data.action), ['read'], 'a sync with nothing new only looks');
 
   // A reset is not merged back in: it wins over older progress, and the other device adopts it.
   const { resetProgress } = await load('core/progress.js');
@@ -199,11 +200,13 @@ test('client passwords, cross-device login, queue isolation, restore, retry and 
   assert.deepEqual(api.db().first.progress.stats, {}, 'and the cloud copy is corrected');
 
   navigator.onLine = false;
+  intercept = async () => { throw new TypeError('offline'); };
   store.removeStudent('first');
   await cloud.flushCloud();
   assert.equal(cloud.pendingCloudDeletes(), 1);
   assert.equal(JSON.parse(values.get('hiragana14-sync-queue-v1'))[0].action, 'delete');
   navigator.onLine = true;
+  intercept = undefined;
   await cloud.flushCloud();
   assert.equal(cloud.pendingCloudDeletes(), 0);
   assert.deepEqual(Object.keys(api.db().first).sort(), ['deleted', 'hash']);

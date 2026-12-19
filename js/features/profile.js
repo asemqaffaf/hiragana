@@ -1,4 +1,4 @@
-import { restoreCloud, saveCloudNow, syncNow, syncOn } from '../core/cloud.js';
+import { cloudStatus, saveCloudNow, syncNow, syncOn } from '../core/cloud.js';
 import { goalOf } from '../core/plan.js';
 import { renderAll } from '../core/render-all.js';
 import {
@@ -33,6 +33,7 @@ import { applyStudent, applyTheme } from '../ui/appearance.js';
 import { cloudPanel } from '../ui/cloud-sync.js';
 import { showCode } from '../core/student-code.js';
 import { codePassword, setPassword, verifyPassword } from '../core/passwords.js';
+import { rememberLogin } from '../core/remembered-login.js';
 import { LANG, t } from '../i18n/core.js';
 import { $, $$, esc, must, todayISO } from '../util.js';
 
@@ -286,41 +287,20 @@ export function renderProfile() {
       noPwBtn.disabled = true;
       try {
         await setPassword(profileId, codePassword(profileId));
+        rememberLogin(profileId); // changing the credential forgets the sign-in on this device
         await saveCloudNow(profileId);
+        if (cloudStatus(profileId).state !== 'saved') { noPwBtn.disabled = false; return; } // the sync line below says why
         must('p', noPw).textContent = t('code.passwordRemoved');
         noPwBtn.hidden = true;
       } catch (error) { noPwBtn.disabled = false; }
     };
   }
   const cloudSave = $('#cloudSave', root, HTMLButtonElement);
-  const cloudRestore = $('#cloudRestore', root, HTMLButtonElement);
   if (cloudSave) cloudSave.onclick = async () => {
     cloudSave.disabled = true;
     try { await syncNow(p.id); }
     finally { cloudSave.disabled = false; }
   };
-  if (cloudRestore) {
-    let armed = false;
-    cloudRestore.onclick = async () => {
-      if (!armed) {
-        armed = true;
-        cloudRestore.textContent = t('cloud.restoreConfirm');
-        setTimeout(() => { armed = false; cloudRestore.textContent = t('cloud.restore'); }, 5000);
-        return;
-      }
-      cloudRestore.disabled = true;
-      try {
-        await restoreCloud(p.id);
-        if (me()?.id === p.id) {
-          setLang(p.lang);
-          applyStudent();
-          renderWho();
-          renderAll();
-        }
-      } catch { /* The cloud status explains the failure. */ }
-      finally { cloudRestore.disabled = false; }
-    };
-  }
   pfMsg = '';
   /** @param {Partial<import('../../types/app').Theme>} patch */
   const setTheme = (patch) => {

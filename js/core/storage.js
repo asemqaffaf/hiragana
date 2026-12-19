@@ -71,6 +71,14 @@ export const writePendingPassword = (id, secret) => write('hiragana14-password-p
 export const readCloudVersion = (id) => read('hiragana14-cloud-version-' + id);
 /** @param {string} id @param {string} version */
 export const writeCloudVersion = (id, version) => write('hiragana14-cloud-version-' + id, version);
+/** What this device and the cloud last agreed on: the starting point for telling whose change is newer. @param {string} id */
+export const readAgreed = (id) => read('hiragana14-sync-agreed-' + id);
+/** @param {string} id @param {unknown} record */
+export const writeAgreed = (id, record) => write('hiragana14-sync-agreed-' + id, record);
+/** When this device last checked with the cloud (milliseconds). @param {string} id */
+export const readSyncedAt = (id) => read('hiragana14-sync-at-' + id);
+/** @param {string} id @param {number} time */
+export const writeSyncedAt = (id, time) => write('hiragana14-sync-at-' + id, time);
 export const readDeviceTheme = () => read(THEME_KEY);
 /** @param {import('../../types/app').Theme} theme */
 export const writeDeviceTheme = (theme) => write(THEME_KEY, theme);
@@ -78,6 +86,8 @@ export const writeDeviceTheme = (theme) => write(THEME_KEY, theme);
 export function deleteProgress(id) {
   try {
     localStorage.removeItem(progressKey(id));
+    localStorage.removeItem('hiragana14-sync-agreed-' + id);
+    localStorage.removeItem('hiragana14-sync-at-' + id);
   } catch {
     /* The in-memory student can still be removed when storage is blocked. */
   }

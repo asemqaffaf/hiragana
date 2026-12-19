@@ -11,6 +11,7 @@ import {
   readProgress,
   writeProgress,
   deleteProgress,
+  canStore,
 } from './storage.js';
 
 /** The one local-only profile that needs no password and never syncs. */
@@ -350,6 +351,25 @@ export function removeStudent(id) {
   }
   writeStudents(students);
   studentListeners.forEach((listener) => listener({ id, action: 'delete' }));
+}
+
+/** Every change is stored as it is made, so when storage differs from memory another tab of this browser wrote it: use that.
+ * @returns {boolean} whether the current student changed
+ */
+export function adoptStored() {
+  const student = me();
+  const list = loadStudents().list;
+  const saved = student && readProgress(student.id);
+  if (!canStore || !student || !isObject(saved)) return false;
+  const before = JSON.stringify([student, state]);
+  for (const record of list) {
+    const local = students.list.find((p) => p.id === record.id);
+    if (local) Object.assign(local, record);
+    else students.list.push(record);
+  }
+  const progress = normalize(saved);
+  if (progress.updated >= state.updated) state = progress;
+  return JSON.stringify([student, state]) !== before;
 }
 
 export function clearCurrentStudent() {

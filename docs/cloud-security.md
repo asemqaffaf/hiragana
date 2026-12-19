@@ -67,7 +67,7 @@ To protect Google Apps Script execution quotas and prevent lock contention witho
   - `checkRateLimit('rate:id:' + id + ':' + minuteBucket, 30, 65)` limits individual student accounts to 30 requests/minute.
   - Throttled requests exit in `< 5ms` with `{ ok: false, error: 'rate limited' }`.
 - **Cached Account Lockouts:** After 10 consecutive failed passwords, the account is locked for 15 minutes, and a lockout flag is cached in `CacheService`. Subsequent brute-force attempts return `{ ok: false, error: 'locked' }` in `< 3ms` without locking or reading Google Drive.
-- **Client Auto-Retry:** [`js/core/cloud.js`](../js/core/cloud.js) detects `'rate limited'` or `'busy'` responses and automatically schedules a retry in 15 seconds, preventing students from becoming permanently desynchronized during temporary traffic spikes.
+- **Client Auto-Retry:** [`js/core/cloud.js`](../js/core/cloud.js) detects `'rate limited'` or `'busy'` responses and retries by itself (after the next full minute when rate limited, otherwise with growing waits of up to one minute), and spaces automatic saves at least 15 seconds apart, preventing students from becoming permanently desynchronized during temporary traffic spikes.
 
 ---
 
@@ -181,4 +181,4 @@ If the application ever outgrows Google Drive JSON storage:
    ```
 
 2. **Client Compatibility:**
-   Because [`js/core/cloud.js`](../js/core/cloud.js) encapsulates synchronization behind `queueCloudSave()`, `restoreCloud()`, and `signInCloud()`, migrating to Firestore only requires updating the transport layer in `requestCloud()`, leaving all UI, study sessions, and offline queues completely unchanged.
+   Because [`js/core/cloud.js`](../js/core/cloud.js) encapsulates synchronization behind `queueCloudSave()`, `syncNow()`, and `signInCloud()`, migrating to Firestore only requires updating the transport layer in `requestCloud()`, leaving all UI, study sessions, and offline queues completely unchanged.
