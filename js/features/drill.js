@@ -1,3 +1,4 @@
+import { scrollPos, scrollToPos } from '../core/scroll.js';
 import { speak } from '../core/audio.js';
 import { replay } from '../core/motion.js';
 import { showTab } from '../core/nav.js';
@@ -486,7 +487,7 @@ function nextQ(s, item) {
     s.built = false;
     finishSession();
   }
-  if (ui.currentTab === 'drill' && window.scrollY > 0) window.scrollTo(0, 0);
+  if (ui.currentTab === 'drill' && scrollPos() > 0) scrollToPos(0);
   presentQuestion();
 }
 function endSession() {

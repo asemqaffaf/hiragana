@@ -1,3 +1,4 @@
+import { scrollToPos } from '../core/scroll.js';
 import { flash, speak } from '../core/audio.js';
 import { replay } from '../core/motion.js';
 import { curDay, dayNumber } from '../core/plan.js';
@@ -158,7 +159,7 @@ export function renderRead() {
   const swap = (filter) => () => {
     ui.rdFilter = filter();
     renderRead();
-    window.scrollTo(0, 0);
+    scrollToPos(0);
     replay($('.phfilter', root), 'swap');
   };
   const all = $('#rdAll', root);

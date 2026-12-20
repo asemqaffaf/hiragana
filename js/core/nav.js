@@ -1,3 +1,4 @@
+import { onScroll, scrollMax, scrollPos, scrollToPos } from './scroll.js';
 import { enterAnim, pageSnapshot, replay } from './motion.js';
 import { ui } from './ui-state.js';
 import { enterPage } from './pages.js';
@@ -164,7 +165,7 @@ export function showTab(requested, opts = {}) {
   });
   enterPage(name, opts);
   renderBack();
-  window.scrollTo(0, 0);
+  scrollToPos(0);
   enterAnim(name, opts, prevTab, snap);
 }
 export function renderBack() {
@@ -236,7 +237,7 @@ $$('nav.tabs button').forEach((b) =>
       id = ++tabTap;
     if (target === ui.currentTab) {
       markTabs(GROUP[ui.currentTab]);
-      window.scrollTo(0, 0);
+      scrollToPos(0);
       return;
     }
     markTabs(g);
@@ -250,28 +251,23 @@ $$('nav.tabs button').forEach((b) =>
 
 /* iOS 26: the tab bar shrinks to icons while the page scrolls down and comes back when it scrolls up or reaches the top */
 (function () {
-  let lastY = window.scrollY,
+  let lastY = scrollPos(),
     ticking = false;
   const root = document.documentElement;
   const update = () => {
     ticking = false;
     /* the position is held inside the page: iOS stretches past the bottom and springs back, and that bounce is not scrolling up */
-    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
-      y = Math.min(Math.max(window.scrollY, 0), max);
+    const y = Math.min(Math.max(scrollPos(), 0), scrollMax());
     if (y < 40 || y < lastY - 6) root.classList.remove('navmin');
     else if (y > lastY + 6) root.classList.add('navmin');
     if (Math.abs(y - lastY) > 6 || y < 40) lastY = y;
   };
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    },
-    { passive: true },
-  );
+  onScroll(() => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  });
   /* the highlight is measured in pixels, so measure again when the size of the screen changes */
   const tabIn = $('nav.tabs .in');
   if (tabIn && typeof ResizeObserver !== 'undefined') {

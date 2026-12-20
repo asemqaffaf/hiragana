@@ -1,3 +1,4 @@
+import { scrollToPos } from '../core/scroll.js';
 import { showTab } from '../core/nav.js';
 import { cloudSessionStarted, recoverCloud, signInCloud, syncOn } from '../core/cloud.js';
 import { codePassword, hasPassword, setPassword, verifyPassword } from '../core/passwords.js';
@@ -122,7 +123,7 @@ export function showLogin() {
           setDeviceLanguage(b.dataset.lang);
           ui.langStep = false;
           showLogin();
-          window.scrollTo(0, 0);
+          scrollToPos(0);
         }),
     );
     return;
@@ -226,7 +227,7 @@ export function showLogin() {
     b.onclick = () => {
       loginMode = b.dataset.mode === 'new' ? 'new' : b.dataset.mode === 'choose' ? 'choose' : 'in';
       showLogin();
-      window.scrollTo(0, 0);
+      scrollToPos(0);
     };
   });
   must('#guestBtn', root).onclick = startGuest;

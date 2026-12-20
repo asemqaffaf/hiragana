@@ -1,3 +1,4 @@
+import { scrollToPos } from '../core/scroll.js';
 import { reduceAnim, replay } from '../core/motion.js';
 import { showTab } from '../core/nav.js';
 import { ui } from '../core/ui-state.js';
@@ -10,7 +11,7 @@ import { closeSheet } from './sheet-state.js';
     if (document.body.classList.contains('signed-out')) return;
     closeSheet('silent');
     if (ui.currentTab === 'plan')
-      window.scrollTo({ top: 0, behavior: reduceAnim() ? 'auto' : 'smooth' });
+      scrollToPos(0, !reduceAnim());
     else {
       ui.navStack = [];
       showTab('plan', { root: true });

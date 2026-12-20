@@ -1,3 +1,4 @@
+import { scrollPos, scrollToPos } from '../core/scroll.js';
 import { cloudStatus, saveCloudNow, syncBeforeSharing, syncOn } from '../core/cloud.js';
 import { goalOf } from '../core/plan.js';
 import { renderAll } from '../core/render-all.js';
@@ -365,7 +366,7 @@ export function renderProfile() {
     const avT = checked('pfAv') || 'initial';
     /* "Photo" is chosen but no photo yet: wait, the upload button is right there */
     if (avT === 'photo' && !pendingPhoto && !p.av.img) return;
-    const y = scrollY;
+    const y = scrollPos();
     updateStudent(p.id, {
       name,
       color: checked('pfColor') || p.color,
@@ -392,7 +393,7 @@ export function renderProfile() {
     const error = msg.textContent;
     pfMsg = error || '';
     renderAll(); /* redraws this page too, so the heading, goal hint and language are current */
-    scrollTo(0, y); /* and the page stays where the person was */
+    scrollToPos(y); /* and the page stays where the person was */
     if (!error) savedToast();
   };
   const form = must('#pfForm', root);

@@ -1,3 +1,4 @@
+import { scrollToPos } from '../core/scroll.js';
 import { flash, speak } from '../core/audio.js';
 import { replay } from '../core/motion.js';
 import { showTab } from '../core/nav.js';
@@ -170,7 +171,7 @@ export function renderPhrases() {
     all.onclick = () => {
       ui.phFilter = null;
       renderPhrases();
-      window.scrollTo(0, 0);
+      scrollToPos(0);
       replay($('.phfilter', root), 'swap');
     };
   const sc = $('#phScope', root);
@@ -178,7 +179,7 @@ export function renderPhrases() {
     sc.onclick = () => {
       ui.phScope = ui.phScope === 'all' ? 'goal' : 'all';
       renderPhrases();
-      window.scrollTo(0, 0);
+      scrollToPos(0);
       replay($('.phfilter', root), 'swap');
     };
   const only = $('#phOnly', root);
@@ -186,7 +187,7 @@ export function renderPhrases() {
     only.onclick = () => {
       ui.phFilter = ui.phLetter;
       renderPhrases();
-      window.scrollTo(0, 0);
+      scrollToPos(0);
       replay($('.phfilter', root), 'swap');
     };
   root.onclick = (e) => {

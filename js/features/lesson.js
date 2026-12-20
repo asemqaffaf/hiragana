@@ -1,3 +1,4 @@
+import { scrollToPos } from '../core/scroll.js';
 import { bindSay, cacheClip, exampleHtml, moreExHtml, speakFull } from '../core/audio.js';
 import { replay } from '../core/motion.js';
 import { showTab } from '../core/nav.js';
@@ -133,7 +134,7 @@ export function renderMeet() {
     }
     else {
       moveMeet(1);
-      window.scrollTo(0, 0);
+      scrollToPos(0);
     }
   };
   cacheClip(k + '|ex');
