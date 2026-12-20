@@ -47,8 +47,9 @@
   .ilist.days li{break-inside:avoid}
   .sentences{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-  /* Write: the square takes one half at full height, everything else sits beside it */
-  :is(.tab,.pagesnap):has(> .wgrid):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start}
+  /* Write: the square takes one half at full height, everything else sits beside it. A lesson has more parts than free writing, so there
+     are rows to spare: the last one takes the height the square needs, and never opens a gap between the parts. */
+  :is(.tab,.pagesnap):has(> .wgrid):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(8,auto) 1fr;column-gap:24px;align-items:start}
   :is(.tab,.pagesnap):has(> .wgrid):not([hidden])::before{display:none}
   :is(.tab,.pagesnap):has(> .wgrid):not([hidden]) > *{grid-column:2}
   :is(.tab,.pagesnap):has(> .wgrid):not([hidden]) > h2{min-height:max(0px,min(var(--corner) + 8px - var(--tab-top),var(--col) * 3))}
